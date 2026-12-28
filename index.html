@@ -559,7 +559,7 @@ function ir(a){aba=a;render()}
 function render(){if(!DB||!AUTH.dek)return;
   atualizarStatusAutomaticos();
   document.getElementById('nav').innerHTML=ABAS.map(([k,l])=>`<button class="${k===aba||(k==='crm'&&aba==='cliente')?'active':''}" onclick="ir('${k}')">${l}</button>`).join('');
-  document.getElementById('view').innerHTML=({inicio:vInicio,proposta:vProposta,contrato:vContrato,financeiro:vFinanceiro,disponibilidade:vDisp,estoque:vEstoque,config:vConfig,crm:vCRM,cliente:vCliente,precos:vPrecos})[aba]();
+  document.getElementById('view').innerHTML=({inicio:vInicio,proposta:vProposta,contrato:vContrato,financeiro:vFinanceiro,disponibilidade:vDisp,estoque:vEstoque,config:vConfig,crm:vCRM,cliente:vCliente,precos:vPrecos,site:window.vPedidosSite||vInicio})[aba]();
   if(aba==='proposta'||aba==='contrato')recalc(aba);
 }
 
@@ -1620,5 +1620,6 @@ function importar(inp,vazio){const f=inp.files[0];inp.value='';if(!f)return;if(!
 
 iniciar();
 </script>
+<script src="pedidos-site.js"></script>
 </body>
 </html>
