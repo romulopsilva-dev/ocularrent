@@ -91,6 +91,50 @@ body.locked header,body.locked nav,body.locked main{display:none}
 .authbox h2{margin:14px 0 8px;font-size:20px}.authbox label{margin-top:10px}.authmsg{background:#fdecea;color:var(--bad);padding:8px 10px;border-radius:6px;font-size:13px}
 .authlinks{margin-top:12px;font-size:13px;text-align:center}.codigo{font-family:Consolas,monospace;font-size:20px;letter-spacing:1px;background:#eef5f6;border:1px dashed var(--teal);padding:12px;text-align:center;border-radius:6px;user-select:all}
 #userBox{font-size:13px;opacity:.95}
+
+/* ================= RESPONSIVO (tablet e celular) ================= */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.grid>*{min-width:0}
+.subtabs{overflow-x:auto;-webkit-overflow-scrolling:touch}.subtabs button{white-space:nowrap;flex:0 0 auto}
+@media(min-width:601px) and (max-width:900px){
+ .g3,.g4{grid-template-columns:1fr 1fr}
+ .grid>[style*="span 3"],.grid>[style*="span 4"]{grid-column:1/-1!important}
+}
+@media(max-width:900px){
+ header{padding:10px 14px;flex-wrap:wrap;gap:6px}
+ header .sp{flex:1 1 auto}
+ main{padding:16px 14px}
+ nav{padding:0 6px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+ nav button{padding:12px 11px;font-size:14px}
+ .doc{padding:28px 24px}
+ .modal-bg{padding:10px}
+}
+@media(max-width:600px){
+ .g2,.g3,.g4{grid-template-columns:1fr}
+ .grid>*{grid-column:auto!important}
+ header .logo{font-size:20px}header small{display:none}
+ #userBox{order:9;flex-basis:100%;font-size:12px}
+ header button.sm{padding:6px 8px;font-size:12px}
+ main{padding:12px 10px}
+ h2{font-size:21px;margin-bottom:12px}
+ .card{padding:12px;margin-bottom:12px;border-radius:6px}
+ .kpi{padding:10px 12px}
+ .tw>table{min-width:max(100%,calc(var(--cols,6) * 112px))}
+ table{font-size:13px}td,th{padding:6px}
+ input,select,textarea{font-size:16px}
+ button{min-height:36px}button.sm{min-height:30px}
+ .row>input,.row>select{max-width:100%}
+ .subtabs{flex-wrap:wrap;overflow:visible;gap:6px}.subtabs button{padding:8px 12px;font-size:13px}
+ .g3:has(>.kpi),.g4:has(>.kpi){grid-template-columns:1fr 1fr;gap:8px}.kpi .v{font-size:18px}.kpi .l{font-size:10.5px;letter-spacing:.5px}
+ .modal{padding:10px}
+ .modal>.row{position:sticky;top:-10px;background:var(--bg);z-index:2;padding:6px 0}
+ .doc{padding:16px 12px;font-size:13px}
+ .doc .sig{flex-direction:column;gap:22px}
+ .doc .hd{font-size:22px}
+ .authbox{padding:22px 18px}
+ .gantt table{min-width:760px}
+}
+@media(pointer:coarse){.tile:hover{transform:none}}
 </style>
 </head>
 <body class="locked">
@@ -1353,6 +1397,14 @@ function iniciar(){
   AUTH.cfg()?telaLogin():telaSetup()}
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharModal()});
+
+/* ================= RESPONSIVO: tabelas largas rolam na horizontal; aba ativa fica visível ================= */
+(function(){const emb=()=>{document.querySelectorAll('#view table').forEach(t=>{const p=t.parentElement;if(p.classList.contains('tw')||t.closest('.gantt'))return;const w=document.createElement('div');w.className='tw';p.insertBefore(w,t);w.appendChild(t);const r=t.rows[0];if(r)t.style.setProperty('--cols',[...r.cells].reduce((n,c)=>n+(c.colSpan||1),0))})};
+  const nav=()=>{const b=document.querySelector('#nav button.active');if(b&&b.scrollIntoView&&innerWidth<=900)b.scrollIntoView({block:'nearest',inline:'center'})};
+  const ob=new MutationObserver(()=>{ob.disconnect();try{emb()}finally{liga()}});
+  const liga=()=>{const v=document.getElementById('view');if(v)ob.observe(v,{childList:true,subtree:true})};liga();
+  new MutationObserver(nav).observe(document.getElementById('nav'),{childList:true});
+  const _render=render;render=function(){const r=_render.apply(this,arguments);try{emb()}catch(e){}return r}})();
 /* ===================================================================================
    VERSÃO NUVEM (FIREBASE): login central, dados no Firestore com sincronização em tempo
    real e arquivos guardados em pedaços no próprio Firestore (plano Spark, sem Storage). As funções abaixo substituem as equivalentes da versão local.
