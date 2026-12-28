@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OcularRent · Módulo Operacional</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#0B1F3A;--teal:#0F7B8C;--grey:#4A5A6A;--line:#C8D6E0;--bg:#F5F8FA;--ok:#1E8A4C;--warn:#C27C0E;--bad:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#1d2733;background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:10px}
+header .logo{font-family:Georgia,serif;font-size:24px}header .logo b{color:#5FC3D1;margin-right:6px}
+header small{letter-spacing:3px;font-size:10px;opacity:.75}
+header .sp{flex:1}
+header button{background:transparent;border:1px solid #ffffff55;color:#fff}
+nav{background:#fff;border-bottom:1px solid var(--line);display:flex;padding:0 20px;overflow-x:auto}
+nav button{border:0;background:none;padding:14px 16px;font-size:15px;color:var(--grey);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;border-radius:0}
+nav button.active{color:var(--navy);border-bottom-color:var(--teal);font-weight:bold}
+main{padding:24px 28px;max-width:1350px;margin:0 auto}
+h2{font-family:Georgia,serif;color:var(--navy);font-weight:normal;margin:0 0 16px}
+h3{color:var(--navy);margin:18px 0 10px;font-size:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--grey);margin-bottom:3px;font-weight:bold}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:5px;font:inherit;background:#fff}
+input[readonly]{background:#eef3f6}
+textarea{min-height:60px}
+button{background:var(--teal);color:#fff;border:0;padding:8px 14px;border-radius:5px;cursor:pointer;font:inherit;font-size:14px}
+button.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
+button.danger{background:var(--bad)}
+button.sm{padding:4px 9px;font-size:12px}
+.subtabs{display:flex;gap:8px;margin:0 0 14px}.subtabs button{background:#fff;color:var(--navy);border:1px solid var(--line);padding:9px 18px;font-weight:600}.subtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.badge{background:var(--warn);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;margin-left:4px}
+button.ok{background:var(--ok)}
+label.btnlike,a.btnlike{text-decoration:none;display:inline-block;background:var(--teal);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer;margin:0;font-size:14px}
+a.btnlike.sec2{background:#5d6d7e}
+.alerta{background:#fff4e0;border:1px solid #f0c36d;border-radius:6px;padding:4px 6px;font-size:12px;color:#8a5a00;line-height:1.35}.alerta button{margin-top:3px;padding:1px 8px}
+.alok{font-size:11px;color:var(--ok);cursor:pointer;white-space:nowrap}
+button.chip{background:#fff;color:var(--teal);border:1px solid var(--teal);padding:3px 10px;font-size:12px;border-radius:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px;font-weight:normal}
+td{padding:7px 8px;border-bottom:1px solid #e6edf2;vertical-align:middle}
+tr:nth-child(even) td{background:#fafcfd}
+td.num,th.num{text-align:right}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;color:#fff;white-space:nowrap}
+.t-ok{background:var(--ok)}.t-warn{background:var(--warn)}.t-bad{background:var(--bad)}.t-info{background:var(--teal)}.t-mute{background:#8a97a3}
+.kpi{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:14px 16px}
+.kpi .v{font-size:24px;color:var(--navy);font-weight:bold}.kpi .l{font-size:12px;color:var(--grey);text-transform:uppercase;letter-spacing:1px}
+.tile{cursor:pointer;transition:.15s}.tile:hover{border-color:var(--teal);transform:translateY(-2px)}
+.tile .ic{font-size:30px}.tile h3{margin:6px 0 4px}.tile p{margin:0;color:var(--grey);font-size:14px}
+.muted{color:var(--grey);font-size:13px}
+.empty{color:var(--grey);text-align:center;padding:24px;font-style:italic}
+.resumo{background:#F5F8FA;border:1px solid var(--line);border-radius:6px;padding:12px;margin-top:12px}
+.resumo .tot{font-size:20px;color:var(--navy);font-weight:bold}
+.warn{color:var(--bad);font-weight:bold}
+/* Documento */
+.doc{background:#fff;max-width:800px;margin:0 auto;padding:44px 54px;border:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.doc .hd{font-family:Georgia,serif;font-size:26px;color:var(--navy);border-bottom:3px solid var(--navy);padding-bottom:6px}
+.doc .hd b{color:var(--teal)}.doc .hd small{display:block;font-family:Calibri,sans-serif;font-size:10px;letter-spacing:3px;color:var(--grey)}
+.doc .kick{color:var(--teal);font-weight:bold;letter-spacing:3px;font-size:11px;margin-top:20px}
+.doc .ttl{font-family:Georgia,serif;font-size:22px;color:var(--navy);text-align:center;margin:14px 0}
+.doc h4{font-size:13.5px;color:var(--navy);margin:18px 0 6px;text-transform:uppercase}
+.doc .box{border:1px solid #555;padding:8px 12px;margin:10px 0}.doc .box .bt{text-align:center;font-weight:bold;margin-bottom:4px}
+.doc table td,.doc table th{border:1px solid #888;background:none!important;padding:4px 8px}.doc table th{background:#F5F8FA!important;color:var(--navy);font-weight:bold}
+.doc table.kv td:first-child{font-weight:bold;color:var(--navy);width:36%;background:#F5F8FA!important}
+.doc p{text-align:justify;margin:6px 0}
+.doc ol{padding-left:22px}.doc ol li{text-align:justify;margin-bottom:6px}
+.doc .sig{display:flex;gap:40px;margin-top:46px}.doc .sig div{flex:1;font-size:12px}
+.doc .ft{margin-top:36px;text-align:center;font-size:10px;color:var(--grey);border-top:1px solid var(--line);padding-top:8px}
+/* Disponibilidade */
+.gantt{overflow-x:auto}
+.gantt table{font-size:12px;min-width:1000px}
+.gantt td.c{padding:0;height:26px;position:relative}
+.gantt .bar{position:absolute;top:4px;bottom:4px;border-radius:4px;color:#fff;font-size:10.5px;padding:2px 5px;overflow:hidden;white-space:nowrap;cursor:pointer}
+.modal-bg{position:fixed;inset:0;background:#0b1f3a99;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px;z-index:10}
+.modal-bg.on{display:flex}
+.modal{background:var(--bg);border-radius:8px;padding:18px;max-width:900px;width:100%}
+@media print{
+ body *{visibility:hidden}
+ #printArea,#printArea *{visibility:visible}
+ #printArea{position:absolute;left:0;top:0;width:100%}
+ #printArea .doc{border:0;padding:0;max-width:none}
+ @page{margin:18mm 16mm}
+}
+body.locked header,body.locked nav,body.locked main{display:none}
+.auth{display:none;min-height:100vh;align-items:center;justify-content:center;background:linear-gradient(160deg,#0B1F3A,#0F7B8C)}body.locked .auth{display:flex}
+.authbox{background:#fff;border-radius:10px;padding:28px 32px;width:380px;max-width:94vw;box-shadow:0 10px 40px #0005}.authbox .logo{font-family:Georgia,serif;font-size:28px;color:var(--navy)}.authbox .logo b{color:var(--teal);margin-right:6px}
+.authbox h2{margin:14px 0 8px;font-size:20px}.authbox label{margin-top:10px}.authmsg{background:#fdecea;color:var(--bad);padding:8px 10px;border-radius:6px;font-size:13px}
+.authlinks{margin-top:12px;font-size:13px;text-align:center}.codigo{font-family:Consolas,monospace;font-size:20px;letter-spacing:1px;background:#eef5f6;border:1px dashed var(--teal);padding:12px;text-align:center;border-radius:6px;user-select:all}
+#userBox{font-size:13px;opacity:.95}
+</style>
+</head>
+<body class="locked">
+<div class="auth"><div class="authbox"><div class="logo"><b>OR</b>OcularRent</div><small style="letter-spacing:3px;font-size:10px;color:var(--grey)">MÓDULO OPERACIONAL</small><div id="authBody"></div></div></div>
+<input type="file" id="impAuth" accept=".json" style="display:none" onchange="importarNoSetup(this)">
+<header>
+  <div><div class="logo"><b>OR</b>OcularRent</div><small>MÓDULO OPERACIONAL</small></div>
+  <div class="sp"></div>
+  <span id="userBox"></span>
+  <button class="sm" onclick="ir('config')">⚙ Configurações</button>
+  <button class="sm" onclick="exportar()">⬇ Backup</button>
+  <button class="sm soAdmin" onclick="document.getElementById('imp').click()">⬆ Restaurar</button>
+  <button class="sm" onclick="sair()">⏻ Sair</button>
+  <input type="file" id="imp" accept=".json" style="display:none" onchange="importar(this)">
+</header>
+<nav id="nav"></nav>
+<main id="view"></main>
+<div class="modal-bg" id="modal"><div class="modal"><div class="row" style="justify-content:flex-end;margin-bottom:10px">
+  <button id="btnPrint" onclick="window.print()">🖨 Imprimir / Salvar PDF</button><button class="sec" onclick="fecharModal()">Fechar</button></div>
+  <div id="printArea"></div></div></div>
+
+<script src="firebase-config.js"></script>
+<script>
+/* ================= HISTÓRICO IMPORTADO DA PLANILHA "AGENDA OCULAR" ================= */
+const HIST=/*HIST*/[];
+/* ================= EXTRATO BANCÁRIO IMPORTADO DA PLANILHA "Extrato Bancário - Ocular Rent" (28/02/2024 a 25/11/2026) ================= */
+const EXTRATO=/*EXT*/[];
+// custo de aquisição (aba INVENTÁRIO da planilha do extrato): [unidade, data, valor]
+const AQUIS=[];
+
+/* ================= DADOS INICIAIS ================= */
+const KEY='ocularrent_op_v2';
+function seed(){
+  const config={razao:'OCULAR RENT ALUGUEL DE EQUIPAMENTOS MÉDICOS LTDA',cnpj:'52.973.470/0001-35',
+    endereco:'Rua Nilza Medeiros Martins, nº 490, Conjunto 33, Jardim Colombo, São Paulo/SP, CEP 05628-010',
+    email:'ocular.rent@gmail.com',telefone:'',rep:'Rodrigo Cesar Tomaz da Silva',repCpf:'',pix:'52.973.470/0001-35 (CNPJ)',
+    localRetirada:'Rua Joaquim Floriano, 466 – Itaim Bibi – São Paulo/SP',multaDiaria:1000,cancelDias:10,cancelMulta:50,
+    infracaoMulta:100,prazoSanar:3,renovAntecedencia:5,validadeProposta:7,cidade:'São Paulo',foro:'São Paulo/SP'};
+  // [modelo, categoria, diária(1), semanal(7), quinzenal(15), mensal(30), valor de reposição]
+  const MOD=[['Autorrefrator Argo','Autorrefrator',330,990,1350,2590,0],['Autorrefrator RK','Autorrefrator',330,990,1350,2590,0],
+    ['Autorrefrator RK-800','Autorrefrator',0,1200,0,2072,0],['Refrator Greens','Refrator',220,660,0,1320,0],
+    ['Lâmpada de Fenda','Lâmpada de fenda',240,700,0,1900,0],['Lensômetro','Lensômetro',0,700,1150,0,0],
+    ['Tabela de Snellen','Acessório',0,0,0,300,0],['Kit Hans','Acessório',100,0,0,1600,0],['Coluna Portátil','Acessório',200,0,0,300,0],
+    ['Retinógrafo Portátil NES-1000','Retinógrafo',0,0,0,1500,19800],['Paquímetro com Biômetro SUOER SW-1000AP','Biômetro',0,0,0,1500,19800],
+    ['No-break','Acessório',0,0,0,0,0]];
+  const modelos=MOD.map(m=>({id:uid(),nome:m[0],categoria:m[1],diaria:m[2],semanal:m[3],quinzenal:m[4],mensal:m[5],reposicao:m[6]}));
+  const M=n=>modelos.find(m=>m.nome===n).id;
+  // inventário de 21/12/2026: [unidade, modelo, situação manual, com quem/onde]
+  const INV=[['AUTO ARGO 1','Autorrefrator Argo','',''],['AUTO ARGO 2','Autorrefrator Argo','',''],['AUTO ARGO 3','Autorrefrator Argo','',''],
+    ['AUTO RK 1','Autorrefrator RK','',''],['AUTO RK 2','Autorrefrator RK','',''],
+    ['AUTO RK 800 1','Autorrefrator RK-800','',''],['AUTO RK 800 2','Autorrefrator RK-800','',''],
+    ['GREENS 1','Refrator Greens','',''],['GREENS 2','Refrator Greens','',''],['GREENS 3','Refrator Greens','',''],
+    ['LÂMPADA DE FENDA 1','Lâmpada de Fenda','',''],['LÂMPADA DE FENDA 2','Lâmpada de Fenda','',''],['LÂMPADA DE FENDA 3','Lâmpada de Fenda','',''],
+    ['LENSOMETRO 1','Lensômetro','',''],['TABELA DE SNELLEN 1','Tabela de Snellen','',''],['KIT HANS 1','Kit Hans','',''],['COLUNA PORTÁTIL 1','Coluna Portátil','',''],
+    ['RETINÓGRAFO 1','Retinógrafo Portátil NES-1000','',''],['RETINÓGRAFO 2','Retinógrafo Portátil NES-1000','',''],
+    ['RETINÓGRAFO 3','Retinógrafo Portátil NES-1000','',''],['RETINÓGRAFO 4','Retinógrafo Portátil NES-1000','',''],
+    ['RETINÓGRAFO 5','Retinógrafo Portátil NES-1000','',''],
+    ['PAQUIMETRO COM BIÔMETRO 1','Paquímetro com Biômetro SUOER SW-1000AP','',''],['PAQUIMETRO COM BIÔMETRO 2','Paquímetro com Biômetro SUOER SW-1000AP','',''],
+    ['PAQUIMETRO COM BIÔMETRO 3','Paquímetro com Biômetro SUOER SW-1000AP','',''],['PAQUIMETRO COM BIÔMETRO 4','Paquímetro com Biômetro SUOER SW-1000AP','',''],
+    ['PAQUIMETRO COM BIÔMETRO 5','Paquímetro com Biômetro SUOER SW-1000AP','',''],['PAQUIMETRO COM BIÔMETRO 6','Paquímetro com Biômetro SUOER SW-1000AP','',''],
+    ['NO BREAK 1','No-break','','']];
+  const equipamentos=INV.map(x=>({id:uid(),nome:x[0],modeloId:M(x[1]),manual:x[2],local:x[3],obs:''}));
+  const E=n=>equipamentos.find(e=>e.nome===n);
+  const contratos=[],clientes=[],lancamentos=[];
+  HIST.forEach((h,k)=>{
+    const itens=h.it.filter(i=>E(i[0])).map(i=>({eqId:E(i[0]).id,valor:i[1]}));
+    if(!itens.length)return;
+    const dias=diasEntre(h.i,h.f);
+    contratos.push({id:uid(),numero:'HIST-'+String(k+1).padStart(3,'0'),importado:true,cliente:{nome:h.c},inicio:h.i,dias,fim:h.f,itens,
+      bruto:itens.reduce((s,i)=>s+i.valor,0),desconto:'',total:itens.reduce((s,i)=>s+i.valor,0),status:h.f<hoje()?'Encerrado':'Efetivado',data:h.i});
+  });
+  const db={config,modelos,equipamentos,clientes,propostas:[],contratos,lancamentos,extrato:[],seq:{'OR-P-2026':0,'OR-C-2026':0}};
+  DB=db;migrar(db);
+  return db;
+}
+let DB;
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){d.contratos.forEach(c=>{if(c.status==='Assinado')c.status='Efetivado'});migrar(d);return d}}catch(e){}return seed()}
+const CRMSEED=/*CRM*/{"clientes":[],"docs":[],"fats":[]};
+/* ================= ARQUIVO DAS PASTAS: CONTRATOS, FATURAS E CRM ================= */
+const pastaUrl=(tipo,arq)=>encodeURI((tipo==='fat'?DB.config.pastaFaturas:DB.config.pastaContratos).replace(/\\/g,'/').replace(/\/?$/,'/')+arq).replace(/#/g,'%23');
+let linkArq=(tipo,arq,rot)=>`<a href="${pastaUrl(tipo,arq)}" target="_blank" title="${esc(arq)}">${rot||(arq.toLowerCase().endsWith('.pdf')?'📄 PDF':'📝 Word')}</a>`;
+const cliById=id=>DB.clientes.find(c=>c.id===id);
+const linkCli=id=>{const c=cliById(id);return c?`<a href="#" onclick="abrirCliente('${c.id}');return false">${esc(c.nome)}</a>`:'<span class="muted">—</span>'};
+const dgt=s=>String(s||'').replace(/\D/g,'');
+function clientePorDoc(doc,nome){const d=dgt(doc);return (d.length>=11&&DB.clientes.find(c=>dgt(c.doc)===d))||DB.clientes.find(c=>normId(c.nome)===normId(nome))}
+function clientePorPagador(ident){const n=normId(ident);const cs=DB.clientes.filter(c=>(c.alias||[]).some(a=>normId(a)===n)||normId(c.nome)===n);return cs.length===1?cs[0]:null}
+function migrarCRM(d){
+  if(d.v4)return;const prev=DB;DB=d;
+  const S=CRMSEED,ck={};
+  S.clientes.forEach(s=>{let c=d.clientes.find(x=>dgt(x.doc)&&dgt(x.doc)===dgt(s.doc))||d.clientes.find(x=>normId(x.nome)===normId(s.nome));
+    if(!c){c={id:uid(),nome:s.nome,tipo:s.tipo,doc:s.doc,rep:'',endereco:'',cep:'',cidade:'',telefone:'',email:'',localUso:''};d.clientes.push(c)}
+    c.doc=c.doc||s.doc;c.tipo=c.tipo||s.tipo;c.endereco=c.endereco||s.endereco;c.cep=c.cep||s.cep;c.telefone=c.telefone||s.tel;c.email=c.email||s.email;
+    c.alias=[...new Set([...(c.alias||[]),...s.alias])];c.interacoes=c.interacoes||[];c.notas=c.notas||'';ck[s.k]=c.id});
+  d.docs=S.docs.map(x=>({id:uid(),tipo:x.tipo,data:x.data,clienteId:ck[x.ck]||'',cliente:x.cliente,ini:x.ini,fim:x.fim,total:x.total,itens:x.itens,cancelado:x.cancelado,assinado:x.assinado,arq:x.arq}));
+  d.faturas=S.fats.map(x=>({id:uid(),n:x.n,emissao:x.emissao,clienteId:ck[x.ck]||'',cliente:x.cliente,ini:x.ini,fim:x.fim,total:x.total,itens:x.itens,arq:x.arq,docId:x.cid!=null?d.docs[x.cid].id:''}));
+  const porOrd={};d.extrato.forEach(e=>porOrd[e.ord]=e);
+  S.fats.forEach((x,i)=>x.ext.forEach(o=>{const e=porOrd[o];if(e&&e.origem==='Planilha Extrato Bancário'){e.faturaId=d.faturas[i].id;e.clienteId=d.faturas[i].clienteId}}));
+  d.extrato.forEach(e=>{if(!e.clienteId&&e.valor>0){const c=clientePorPagador(e.ident);if(c)e.clienteId=c.id}});
+  d.contratos.forEach(c=>{const cl=c.importado?d.clientes.find(x=>(x.alias||[]).includes(c.cliente.nome)):clientePorDoc(c.cliente.doc,c.cliente.nome);if(cl)c.clienteId=cl.id});
+  const cm=d.contratos.find(c=>c.numero==='OR-C-2026-001');if(cm){const dm=d.docs.find(x=>x.clienteId===cm.clienteId&&x.ini===cm.inicio);if(dm)cm.docId=dm.id}
+  d.seq['FAT']=Math.max(0,...d.faturas.map(f=>f.n));
+  d.v4=true;DB=prev;
+}
+// recebimentos e situação de cada fatura
+const recebFat=f=>DB.extrato.filter(e=>e.faturaId===f.id).reduce((s,e)=>s+e.valor,0);
+function statusFat(f){if(f.substituida)return 'Substituída';const r=recebFat(f);if(r>=f.total-0.01)return r>f.total+1?'Paga (a maior)':'Paga';return r>0?'Parcial':'Em aberto'}
+// vínculo automático de novas linhas do extrato: nº da fatura na observação, ou pagador conhecido
+function vincularExtratoAuto(){let n=0;
+  DB.extrato.filter(e=>e.valor>0&&!e.faturaId).forEach(e=>{
+    const m=String(e.obs||'').match(/^\s*(?:FAT\.?\s*)?(\d{1,4})\b/i)||String(e.obs||'').match(/\b(\d{1,4})\s*$/);
+    let f=m&&DB.faturas.filter(x=>x.n===+m[1]).sort((a,b)=>Math.abs(a.total-e.valor)-Math.abs(b.total-e.valor))[0];
+    if(!f){const c=clientePorPagador(e.ident);if(c)f=DB.faturas.filter(x=>x.clienteId===c.id&&statusFat(x)==='Em aberto'&&Math.abs(x.total-e.valor)<0.01).sort((a,b)=>Math.abs(diasEntre(a.emissao,e.data))-Math.abs(diasEntre(b.emissao,e.data)))[0]}
+    if(f){e.faturaId=f.id;e.clienteId=f.clienteId;n++}
+    else if(!e.clienteId){const c=clientePorPagador(e.ident);if(c)e.clienteId=c.id}});
+  return n}
+function candFatura(e){return DB.faturas.filter(f=>['Em aberto','Parcial'].includes(statusFat(f))).map(f=>({f,s:Math.abs(f.total-recebFat(f)-e.valor)/Math.max(1,e.valor)*100+Math.abs(diasEntre(f.emissao,e.data))/10+(e.clienteId&&f.clienteId===e.clienteId?0:30)})).filter(x=>x.s<60).sort((a,b)=>a.s-b.s).slice(0,8).map(x=>x.f)}
+function ligarFatura(eid,fid){const e=DB.extrato.find(x=>x.id===eid);if(!fid){delete e.faturaId}else{const f=DB.faturas.find(x=>x.id===fid);e.faturaId=f.id;if(f.clienteId){e.clienteId=f.clienteId;const c=cliById(f.clienteId);if(c&&!(c.alias||[]).includes(e.ident))c.alias=[...(c.alias||[]),e.ident]}}save();render()}
+function celFatura(e){
+  if(e.valor<=0)return '';
+  const f=e.faturaId&&DB.faturas.find(x=>x.id===e.faturaId);
+  if(f)return `<div style="margin-top:3px"><span class="tag t-info" title="${esc(f.cliente)}">🧾 Fatura ${f.n}</span> ${linkCli(f.clienteId)} <button class="sm sec" title="Desvincular fatura" onclick="ligarFatura('${e.id}','')">↶</button></div>`;
+  const c=candFatura(e);
+  return `<div style="margin-top:3px">${e.clienteId?linkCli(e.clienteId)+' ':''}${c.length?`<select style="width:auto;padding:2px;max-width:220px;font-size:12px" onchange="if(this.value)ligarFatura('${e.id}',this.value)"><option value="">🧾 vincular fatura…</option>${c.map(f=>`<option value="${f.id}">Nº ${f.n} · ${esc(f.cliente.slice(0,22))} · ${brl(f.total)}</option>`).join('')}</select>`:''}</div>`;
+}
+
+/* ---------- faturas ---------- */
+let fatFiltro={q:'',st:'Todas',ano:''};
+function vFaturas(){
+  const F=fatFiltro;const anos=[...new Set(DB.faturas.map(f=>(f.emissao||'').slice(0,4)).filter(Boolean))].sort();
+  const lista=DB.faturas.filter(f=>(F.st==='Todas'||(F.st==='⚠ Com alerta'?alertaPend('f:'+f.id):statusFat(f).startsWith(F.st)))&&(!F.ano||(f.emissao||'').startsWith(F.ano))&&(!F.q||normId(f.cliente+' '+f.n).includes(normId(F.q)))).sort((a,b)=>b.n-a.n||(b.emissao||'').localeCompare(a.emissao||''));
+  const tot=lista.reduce((s,f)=>s+f.total,0),rec=lista.reduce((s,f)=>s+recebFat(f),0),ab=DB.faturas.filter(f=>statusFat(f)==='Em aberto'||statusFat(f)==='Parcial');
+  return `${resumoAlertas()}<div class="grid g4" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">Faturado (filtro)</div><div class="v">${brl(tot)}</div><div class="muted">${lista.length} fatura(s)</div></div>
+   <div class="kpi" style="border-left-color:var(--ok)"><div class="l">Recebido no extrato</div><div class="v">${brl(rec)}</div></div>
+   <div class="kpi" style="border-left-color:var(--bad)"><div class="l">Em aberto / parcial</div><div class="v">${brl(ab.reduce((s,f)=>s+f.total-recebFat(f),0))}</div><div class="muted">${ab.length} fatura(s)</div></div>
+   <div class="kpi" style="border-left-color:var(--warn)"><div class="l">Próxima fatura</div><div class="v">Nº ${(DB.seq.FAT||0)+1}</div><div class="muted">gere a partir de Contas a receber</div></div></div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Faturas</h3>
+   <select style="width:auto" onchange="fatFiltro.ano=this.value;render()"><option value="">Todos os anos</option>${anos.map(a=>`<option ${a===F.ano?'selected':''}>${a}</option>`).join('')}</select>
+   <select style="width:auto" onchange="fatFiltro.st=this.value;render()">${['Todas','⚠ Com alerta','Em aberto','Parcial','Paga','Substituída'].map(s=>`<option ${s===F.st?'selected':''}>${s}</option>`).join('')}</select>
+   <input style="width:180px" placeholder="Cliente ou nº…" value="${esc(F.q)}" onchange="fatFiltro.q=this.value;render()"></div>
+  <table><thead><tr><th>Nº</th><th>Emissão</th><th>Cliente</th><th>Período</th><th class="num">Valor</th><th class="num">Recebido</th><th>Situação</th><th>Contrato</th><th>Arquivo</th><th style="min-width:190px">Conferência</th></tr></thead><tbody>
+  ${lista.map(f=>{const r=recebFat(f),st=statusFat(f),d=f.docId&&DB.docs.find(x=>x.id===f.docId),c=f.contratoId&&DB.contratos.find(x=>x.id===f.contratoId);
+   const recs=DB.extrato.filter(e=>e.faturaId===f.id);
+   return `<tr><td><b>${f.n}</b></td><td>${fd(f.emissao)}</td><td>${linkCli(f.clienteId)}</td><td>${f.ini?fd(f.ini)+' → '+fd(f.fim):'<span class="muted">—</span>'}<br><span class="muted" style="font-size:11px">${esc((f.itens||[]).join(' · ').slice(0,60))}</span></td>
+   <td class="num">${brl(f.total)}</td><td class="num">${recs.length?recs.map(e=>`<span title="${esc(e.ident)}">${brl(e.valor)} <span class="muted">${fd(e.data)}</span></span>`).join('<br>'):'—'}</td>
+   <td>${tagStatus(st)}${f.substituida?`<br><span class="muted" style="font-size:11px">${esc(f.substituida)}</span>`:''}</td>
+   <td>${d?`${fd(d.data)} ${d.arq.map(a=>linkArq('cont',a)).join(' ')}`:c?`${c.numero}`:`<select style="width:auto;padding:2px;font-size:12px;max-width:150px" onchange="if(this.value){const f=DB.faturas.find(x=>x.id==='${f.id}');f.docId=this.value;save();render()}"><option value="">vincular…</option>${DB.docs.filter(x=>x.clienteId&&x.clienteId===f.clienteId&&x.tipo!=='Cotação').sort((a,b)=>b.data.localeCompare(a.data)).map(x=>`<option value="${x.id}">${fd(x.data)} · ${brl(x.total)}</option>`).join('')}</select>`}</td>
+   <td>${f.arq?linkArq('fat',f.arq,'📄 PDF'):f.contratoId?`<button class="sm sec" onclick="abrirModal(docFatura(DB.faturas.find(x=>x.id==='${f.id}')))">🧾 Ver/PDF</button>`:''}</td><td>${celAlerta('f:'+f.id)}</td></tr>`}).join('')}</tbody></table></div>
+  ${(()=>{const sem=DB.extrato.filter(e=>alertasExt(e).length).sort((a,b)=>b.data.localeCompare(a.data));return sem.length?`<div class="card"><h3 style="margin-top:0">Recebimentos de aluguel sem fatura</h3><table><thead><tr><th>Data</th><th>Pagador</th><th class="num">Valor</th><th>Vincular</th><th>Conferência</th></tr></thead><tbody>${sem.map(e=>`<tr><td>${fd(e.data)}</td><td>${esc(e.ident)}</td><td class="num">${brl(e.valor)}</td><td>${celFatura(e)}</td><td>${celAlerta('e:'+e.id)}</td></tr>`).join('')}</tbody></table></div>`:''})()}`;
+}
+function gerarFatura(lid){
+  const l=DB.lancamentos.find(x=>x.id===lid),c=DB.contratos.find(x=>x.id===l.contratoId);
+  if(l.faturaId){return abrirModal(docFatura(DB.faturas.find(f=>f.id===l.faturaId)))}
+  DB.seq.FAT=(DB.seq.FAT||0)+1;
+  const cl=c&&(cliById(c.clienteId)||clientePorDoc(c.cliente.doc,c.cliente.nome));
+  const f={id:uid(),n:DB.seq.FAT,emissao:hoje(),clienteId:cl?.id||'',cliente:c?c.cliente.nome:l.descricao,ini:c?.inicio||'',fim:c?.fim||'',total:+l.valor,
+    itens:c?c.itens.map(i=>eqById(i.eqId)?.nome):[l.descricao],contratoId:c?.id||'',lancId:l.id,venc:l.venc,parcela:l.parcela};
+  DB.faturas.push(f);l.faturaId=f.id;save();render();abrirModal(docFatura(f));
+}
+function docFatura(f){
+  const C=DB.config,c=DB.contratos.find(x=>x.id===f.contratoId),cl=c?.cliente||cliById(f.clienteId)||{};
+  const itens=c?c.itens.map(i=>[eqById(i.eqId)?.nome,i.valor]):[[f.itens.join(', '),f.total]];
+  const n=c&&c.dias>31?Math.ceil(c.dias/30):1;
+  return `<div class="doc"><div class="hd"><b>OR</b> OcularRent<small>LOCAÇÃO DE EQUIPAMENTOS OFTALMOLÓGICOS</small></div>
+  <div class="kick">FATURA DE LOCAÇÃO · Nº ${f.n}</div>
+  <table class="kv" style="margin-top:12px"><tr><td>Emissão</td><td>${fd(f.emissao)}</td></tr><tr><td>Vencimento</td><td>${fd(f.venc||f.emissao)}</td></tr>${c?`<tr><td>Contrato</td><td>${c.numero}${n>1?` · parcela ${f.parcela}/${n}`:''}</td></tr>`:''}</table>
+  <h4>Locador</h4><p>${esc(C.razao)} · CNPJ ${esc(C.cnpj)}<br>${esc(C.endereco)}</p>
+  <h4>Locatário</h4><p><b>${esc(cl.nome||f.cliente)}</b>${cl.doc?` · ${cl.tipo==='PJ'?'CNPJ':'CPF'} ${esc(cl.doc)}`:''}<br>${esc(cl.endereco||'')}${cl.cep?' · CEP '+esc(cl.cep):''}${cl.cidade?' · '+esc(cl.cidade):''}${cl.telefone?'<br>Telefone: '+esc(cl.telefone):''}</p>
+  <h4>Equipamentos locados</h4><table><tr><th>Equipamento</th><th>Período</th><th style="text-align:right">Valor</th></tr>
+  ${n>1?`<tr><td>${itens.map(x=>esc(x[0])).join(', ')}</td><td>${fd(f.venc)} a ${fd(addD(f.venc,29)<c.fim?addD(f.venc,29):c.fim)}</td><td style="text-align:right">${brl(f.total)}</td></tr>`:
+    itens.map(x=>`<tr><td>${esc(x[0])}</td><td>${fd(f.ini)} a ${fd(f.fim)}</td><td style="text-align:right">${brl(x[1])}</td></tr>`).join('')+(c&&c.descValor?`<tr><td colspan="2" style="text-align:right">Desconto</td><td style="text-align:right">− ${brl(c.descValor)}</td></tr>`:'')}
+  <tr><th colspan="2" style="text-align:right">VALOR TOTAL DA FATURA</th><th style="text-align:right">${brl(f.total)}</th></tr></table>
+  <p><b>Forma de pagamento:</b> PIX, chave ${esc(C.pix)}. Ao pagar, informe o nº da fatura (<b>${f.n}</b>) na descrição do PIX.</p>
+  <div class="ft">${esc(C.razao)} · CNPJ ${esc(C.cnpj)} · ${esc(C.email)}</div></div>`;
+}
+
+/* ---------- arquivo de contratos das pastas ---------- */
+let docFiltro={q:'',tipo:'Contrato',ano:'',al:false};
+function vDocsPasta(){
+  const F=docFiltro;const anos=[...new Set(DB.docs.map(d=>d.data.slice(0,4)).filter(Boolean))].sort();
+  const lista=DB.docs.filter(d=>(!F.al||alertaPend('d:'+d.id))&&(F.tipo==='Todos'||d.tipo===F.tipo)&&(!F.ano||d.data.startsWith(F.ano))&&(!F.q||normId(d.cliente).includes(normId(F.q)))).sort((a,b)=>b.data.localeCompare(a.data));
+  return `<div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0;flex:1">Contratos das pastas <span class="muted">(${lista.length})</span></h3>
+   <select style="width:auto" onchange="docFiltro.ano=this.value;render()"><option value="">Todos os anos</option>${anos.map(a=>`<option ${a===F.ano?'selected':''}>${a}</option>`).join('')}</select>
+   <select style="width:auto" onchange="docFiltro.tipo=this.value;render()">${['Todos','Contrato','Aditivo','Cotação'].map(s=>`<option ${s===F.tipo?'selected':''}>${s}</option>`).join('')}</select>
+   <label style="margin:0;white-space:nowrap"><input type="checkbox" style="width:auto" ${F.al?'checked':''} onchange="docFiltro.al=this.checked;render()"> só com alerta</label><input style="width:180px" placeholder="Cliente…" value="${esc(F.q)}" onchange="docFiltro.q=this.value;render()"></div>
+   <p class="muted" style="margin-top:0">Lidos da pasta “CONTRATOS - OCULAR RENT”. Cada contrato mostra as faturas e os recebimentos do extrato vinculados. Os links abrem o arquivo original da pasta.</p>
+  <table><thead><tr><th>Data</th><th>Tipo</th><th>Cliente</th><th>Período</th><th>Itens</th><th class="num">Valor</th><th>Faturas</th><th class="num">Recebido</th><th>Arquivos</th><th style="min-width:180px">Conferência</th></tr></thead><tbody>
+  ${lista.map(d=>{const fs=DB.faturas.filter(f=>f.docId===d.id),rec=fs.reduce((s,f)=>s+recebFat(f),0);
+   return `<tr style="${d.cancelado?'opacity:.55':''}"><td>${fd(d.data)}</td><td>${d.tipo}${d.cancelado?' <span class="tag t-bad">cancelado</span>':''}${d.assinado?' <span title="Versão assinada/PDF na pasta">✔</span>':''}</td><td>${d.clienteId?linkCli(d.clienteId):esc(d.cliente||'—')}</td>
+   <td>${d.ini?fd(d.ini)+' → '+fd(d.fim):'—'}</td><td class="muted" style="font-size:12px">${esc((d.itens||[]).join(' · ').slice(0,70))}</td><td class="num">${d.total?brl(d.total):'—'}</td>
+   <td>${fs.map(f=>`<span class="tag ${statusFat(f).startsWith('Paga')?'t-ok':statusFat(f)==='Parcial'?'t-warn':'t-bad'}" title="${statusFat(f)} · ${brl(f.total)}">${f.n}</span>`).join(' ')||'<span class="muted">—</span>'}</td>
+   <td class="num">${rec?brl(rec):'—'}</td><td>${d.arq.map(a=>linkArq('cont',a)).join(' ')}</td><td>${celAlerta('d:'+d.id)}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+
+/* ---------- CRM ---------- */
+let crmFiltro={q:'',etapa:'Todas',ord:'receita'};
+function locacoesCli(c){
+  const L=[];
+  DB.docs.filter(d=>d.clienteId===c.id&&d.tipo==='Contrato'&&!d.cancelado).forEach(d=>L.push({ini:d.ini||d.data,fim:d.fim||d.ini||d.data,total:d.total,ref:'doc',d}));
+  DB.contratos.filter(x=>!x.importado&&x.clienteId===c.id&&!x.docId&&(x.status==='Efetivado'||x.status==='Encerrado')).forEach(x=>L.push({ini:x.inicio,fim:x.fim,total:x.total,ref:'sis',x}));
+  return L.sort((a,b)=>b.ini.localeCompare(a.ini));
+}
+function metricas(c){
+  const L=locacoesCli(c),rec=DB.extrato.filter(e=>e.clienteId===c.id&&e.valor>0&&e.cls==='RECEITA DE ALUGUEL');
+  const receita=rec.reduce((s,e)=>s+e.valor,0),r12=rec.filter(e=>e.data>=addM(hoje(),-12)).reduce((s,e)=>s+e.valor,0);
+  const h=hoje();const emLoc=DB.contratos.some(x=>x.clienteId===c.id&&x.status==='Efetivado'&&x.inicio<=h&&h<=x.fim)||L.some(l=>l.ini<=h&&h<=l.fim);
+  const futura=DB.contratos.some(x=>x.clienteId===c.id&&x.status==='Efetivado'&&x.inicio>h);
+  const ult=[...L.map(l=>l.fim),...rec.map(e=>e.data)].sort().at(-1)||'';
+  const abertas=DB.faturas.filter(f=>f.clienteId===c.id&&(statusFat(f)==='Em aberto'||statusFat(f)==='Parcial'));
+  const prop=DB.propostas.filter(p=>normId(p.cliente.nome)===normId(c.nome)&&['Rascunho','Enviada','Aceita'].includes(p.status));
+  let etapa=emLoc?'Em locação':futura?'Reservado':!L.length&&!rec.length?(prop.length?'Proposta':'Prospect'):diasEntre(ult,h)<=90?'Ativo':diasEntre(ult,h)<=365?'Esfriando':'Inativo';
+  return {L,n:L.length,receita,r12,ult,emLoc,etapa,ticket:L.length?receita/L.length:0,abertas,prop,recorrente:L.length>=3};
+}
+const tagEtapa=e=>`<span class="tag ${({'Em locação':'t-info','Reservado':'t-info','Ativo':'t-ok','Esfriando':'t-warn','Inativo':'t-mute','Proposta':'t-warn','Prospect':'t-mute'})[e]}">${e}</span>`;
+const waLink=t=>{let d=dgt(t);if(!d)return '';if(d.length<=11)d='55'+d;return `https://wa.me/${d}`};
+function vCRM(){
+  const F=crmFiltro;const M=new Map(DB.clientes.map(c=>[c.id,metricas(c)]));
+  let lista=DB.clientes.filter(c=>(F.etapa==='Todas'||(F.etapa==='Recorrentes'?M.get(c.id).recorrente:F.etapa==='Follow-up'?c.proxContato&&c.proxContato<=addD(hoje(),7):M.get(c.id).etapa===F.etapa))&&(!F.q||normId(c.nome+' '+c.doc+' '+(c.alias||[]).join(' ')).includes(normId(F.q))));
+  const ord={receita:(a,b)=>M.get(b.id).receita-M.get(a.id).receita,recente:(a,b)=>(M.get(b.id).ult||'').localeCompare(M.get(a.id).ult||''),nome:(a,b)=>a.nome.localeCompare(b.nome),contato:(a,b)=>(a.proxContato||'9').localeCompare(b.proxContato||'9')}[F.ord];lista.sort(ord);
+  const all=[...M.values()];const cnt=e=>all.filter(m=>m.etapa===e).length;
+  const r12=all.reduce((s,m)=>s+m.r12,0),ativos=all.filter(m=>['Em locação','Reservado','Ativo'].includes(m.etapa)).length;
+  const fu=DB.clientes.filter(c=>c.proxContato&&c.proxContato<=addD(hoje(),7)).sort((a,b)=>a.proxContato.localeCompare(b.proxContato));
+  return `<h2>Clientes (CRM)</h2>${resumoAlertas()}
+  <div class="grid g4" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">Clientes</div><div class="v">${DB.clientes.length}</div><div class="muted">${all.filter(m=>m.recorrente).length} recorrente(s) (3+ locações)</div></div>
+   <div class="kpi" style="border-left-color:var(--ok)"><div class="l">Ativos (até 90 dias)</div><div class="v">${ativos}</div><div class="muted">${cnt('Em locação')} em locação agora · ${cnt('Reservado')} com reserva</div></div>
+   <div class="kpi" style="border-left-color:var(--teal)"><div class="l">Receita 12 meses</div><div class="v">${brl(r12)}</div><div class="muted">ticket médio ${brl(all.reduce((s,m)=>s+m.receita,0)/Math.max(1,all.reduce((s,m)=>s+m.n,0)))} por locação</div></div>
+   <div class="kpi" style="border-left-color:var(--warn)"><div class="l">Reativar</div><div class="v">${cnt('Esfriando')+cnt('Inativo')}</div><div class="muted">${cnt('Esfriando')} esfriando (3–12 meses) · ${cnt('Inativo')} inativos</div></div></div>
+  ${fu.length?`<div class="card"><h3 style="margin-top:0">📞 Follow-ups dos próximos 7 dias</h3>${fu.map(c=>`<div>• <b>${fd(c.proxContato)}</b>${c.proxContato<hoje()?' <span class="warn">atrasado</span>':''} — ${linkCli(c.id)}${c.proxMotivo?': '+esc(c.proxMotivo):''}</div>`).join('')}</div>`:''}
+  <div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Carteira <span class="muted">(${lista.length})</span></h3>
+   <select style="width:auto" onchange="crmFiltro.etapa=this.value;render()">${['Todas','Em locação','Reservado','Ativo','Esfriando','Inativo','Proposta','Prospect','Recorrentes','Follow-up'].map(s=>`<option ${s===F.etapa?'selected':''}>${s}</option>`).join('')}</select>
+   <select style="width:auto" onchange="crmFiltro.ord=this.value;render()">${[['receita','Maior receita'],['recente','Mais recente'],['contato','Próximo contato'],['nome','Nome']].map(o=>`<option value="${o[0]}" ${o[0]===F.ord?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <input style="width:180px" placeholder="Nome, CPF/CNPJ…" value="${esc(F.q)}" onchange="crmFiltro.q=this.value;render()"><button class="sm" onclick="novoCliente()">+ Cliente</button><button class="sm sec" onclick="csvCRM()">⬇ CSV</button></div>
+  <table><thead><tr><th>Cliente</th><th>Contato</th><th>Etapa</th><th class="num">Locações</th><th class="num">Receita total</th><th class="num">Últimos 12m</th><th>Última locação</th><th>Em aberto</th><th>Próximo contato</th></tr></thead><tbody>
+  ${lista.map(c=>{const m=M.get(c.id),na=DB.faturas.filter(f=>f.clienteId===c.id&&alertaPend('f:'+f.id)).length+DB.docs.filter(d=>d.clienteId===c.id&&alertaPend('d:'+d.id)).length+DB.extrato.filter(e=>e.clienteId===c.id&&alertaPend('e:'+e.id)).length;return `<tr><td>${linkCli(c.id)}${m.recorrente?' <span title="Recorrente">⭐</span>':''}${na?` <span class="tag t-warn" title="Alertas de conferência pendentes">⚠ ${na}</span>`:''}<br><span class="muted" style="font-size:11px">${c.tipo||''} ${esc(c.doc||'')}</span></td>
+   <td style="font-size:12px">${c.telefone?`<a href="${waLink(c.telefone)}" target="_blank">💬 ${esc(c.telefone)}</a>`:''}${c.email?`<br><a href="mailto:${esc(c.email)}">✉ ${esc(c.email)}</a>`:''}</td>
+   <td>${tagEtapa(m.etapa)}</td><td class="num">${m.n}</td><td class="num">${brl(m.receita)}</td><td class="num">${m.r12?brl(m.r12):'—'}</td><td>${m.ult?fd(m.ult)+`<br><span class="muted" style="font-size:11px">há ${Math.max(0,diasEntre(m.ult,hoje())-1)} dias</span>`:'—'}</td>
+   <td>${m.abertas.length?`<span class="warn">${brl(m.abertas.reduce((s,f)=>s+f.total-recebFat(f),0))}</span>`:'—'}</td><td>${c.proxContato?`<span class="${c.proxContato<hoje()?'warn':''}">${fd(c.proxContato)}</span>`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+let cliAberto=null;
+function abrirCliente(id){cliAberto=id;aba='cliente';render();scrollTo(0,0)}
+function vCliente(){
+  const c=cliById(cliAberto);if(!c){aba='crm';return vCRM()}
+  const m=metricas(c);
+  const fats=DB.faturas.filter(f=>f.clienteId===c.id).sort((a,b)=>(b.emissao||'').localeCompare(a.emissao||'')||b.n-a.n);
+  const docs=DB.docs.filter(d=>d.clienteId===c.id).sort((a,b)=>b.data.localeCompare(a.data));
+  const sis=DB.contratos.filter(x=>!x.importado&&x.clienteId===c.id);
+  const ag=DB.contratos.filter(x=>x.importado&&x.clienteId===c.id);
+  const rec=DB.extrato.filter(e=>e.clienteId===c.id).sort((a,b)=>b.data.localeCompare(a.data));
+  const eqs={};ag.concat(sis).forEach(x=>x.itens.forEach(i=>{const md=modById(eqById(i.eqId)?.modeloId)?.nome;if(md)eqs[md]=(eqs[md]||0)+1}));
+  const props=DB.propostas.filter(p=>normId(p.cliente.nome)===normId(c.nome));
+  const F=(k,l,t='text')=>`<div><label>${l}</label><input name="${k}" type="${t}" value="${esc(c[k]||'')}"></div>`;
+  return `<div class="row" style="margin-bottom:10px"><button class="sm sec" onclick="aba='crm';render()">◀ Carteira</button><h2 style="margin:0;flex:1">${esc(c.nome)} ${m.recorrente?'⭐':''}</h2>${tagEtapa(m.etapa)}
+   ${c.telefone?`<a class="btnlike" style="background:#25D366" href="${waLink(c.telefone)}" target="_blank">💬 WhatsApp</a>`:''}${c.email?`<a class="btnlike sec2" href="mailto:${esc(c.email)}">✉ E-mail</a>`:''}
+   <button onclick="propCliente('${c.id}')">📄 Nova proposta</button></div>
+  <div class="grid g4" style="margin-bottom:14px">
+   <div class="kpi"><div class="l">Receita total</div><div class="v">${brl(m.receita)}</div><div class="muted">últimos 12m: ${brl(m.r12)}</div></div>
+   <div class="kpi" style="border-left-color:var(--ok)"><div class="l">Locações</div><div class="v">${m.n}</div><div class="muted">ticket médio ${brl(m.ticket)}</div></div>
+   <div class="kpi" style="border-left-color:var(--teal)"><div class="l">Última locação</div><div class="v" style="font-size:18px">${m.ult?fd(m.ult):'—'}</div><div class="muted">${Object.entries(eqs).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${esc(k)} (${v}×)`).join(' · ')||''}</div></div>
+   <div class="kpi" style="border-left-color:var(--bad)"><div class="l">Faturas em aberto</div><div class="v">${brl(m.abertas.reduce((s,f)=>s+f.total-recebFat(f),0))}</div><div class="muted">${m.abertas.map(f=>'nº '+f.n).join(', ')||'nenhuma'}</div></div></div>
+  <div class="grid g2">
+  <div class="card"><h3 style="margin-top:0">Cadastro</h3><form class="grid g2" onsubmit="salvarCli(event,'${c.id}')">
+   <div style="grid-column:span 2"><label>Nome / razão social</label><input name="nome" required value="${esc(c.nome)}"></div>
+   <div><label>Tipo</label><select name="tipo">${['PF','PJ'].map(t=>`<option ${c.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>${F('doc','CPF / CNPJ')}
+   ${F('rep','Responsável / contato')}${F('telefone','Telefone / WhatsApp')}${F('email','E-mail','email')}${F('cidade','Cidade/UF')}
+   <div style="grid-column:span 2"><label>Endereço</label><input name="endereco" value="${esc(c.endereco||'')}"></div>${F('cep','CEP')}${F('localUso','Local de utilização')}
+   <div style="grid-column:span 2"><label>Segmento / origem / observações</label><textarea name="notas" rows="2">${esc(c.notas||'')}</textarea></div>
+   <div style="grid-column:span 2"><label>Nomes que aparecem no extrato (pagadores) <span class="muted">· separados por ;</span></label><input name="alias" value="${esc((c.alias||[]).join('; '))}"></div>
+   <div><button>💾 Salvar</button></div></form></div>
+  <div class="card"><h3 style="margin-top:0">Relacionamento</h3>
+   <form class="grid g2" onsubmit="addInteracao(event,'${c.id}')"><div><label>Tipo</label><select name="tipo">${['WhatsApp','Ligação','E-mail','Visita','Proposta','Outro'].map(t=>`<option>${t}</option>`).join('')}</select></div><div><label>Data</label><input type="date" name="data" value="${hoje()}"></div>
+    <div style="grid-column:span 2"><label>Anotação</label><input name="texto" required placeholder="O que foi conversado"></div>
+    <div><label>Próximo contato</label><input type="date" name="prox" value="${esc(c.proxContato||'')}"></div><div><label>Motivo</label><input name="motivo" value="${esc(c.proxMotivo||'')}" placeholder="ex.: oferecer renovação"></div>
+    <div><button>+ Registrar</button></div></form>
+   <div style="margin-top:10px;max-height:260px;overflow:auto">${(c.interacoes||[]).slice().sort((a,b)=>b.data.localeCompare(a.data)).map((x,i)=>`<div style="border-left:3px solid var(--teal);padding:4px 8px;margin:6px 0"><b>${fd(x.data)}</b> · ${esc(x.tipo)} <a href="#" class="muted" onclick="delInteracao('${c.id}','${x.id}');return false">✕</a><br>${esc(x.texto)}</div>`).join('')||'<div class="muted">Nenhuma interação registrada.</div>'}</div></div></div>
+  <div class="card"><h3 style="margin-top:0">Contratos <span class="muted">(${docs.length+sis.length})</span></h3>
+   ${docs.length+sis.length?`<table><thead><tr><th>Data</th><th>Tipo</th><th>Período</th><th>Itens</th><th class="num">Valor</th><th>Faturas</th><th>Arquivos</th></tr></thead><tbody>
+   ${sis.map(x=>`<tr><td>${fd(x.data)}</td><td>${x.numero} ${tagStatus(x.status)}</td><td>${fd(x.inicio)} → ${fd(x.fim)}</td><td class="muted">${x.itens.map(i=>esc(eqById(i.eqId)?.nome)).join(', ')}</td><td class="num">${brl(x.total)}</td><td>${DB.faturas.filter(f=>f.contratoId===x.id).map(f=>`<span class="tag ${statusFat(f).startsWith('Paga')?'t-ok':'t-warn'}">${f.n}</span>`).join(' ')||'—'}</td><td><button class="sm sec" onclick="abrirModal(docContrato(DB.contratos.find(y=>y.id==='${x.id}')))">Ver</button>${x.arquivo?` <button class="sm sec" onclick="verAssinado('${x.id}')">📎</button>`:''}</td></tr>`).join('')}
+   ${docs.map(d=>{const fs=DB.faturas.filter(f=>f.docId===d.id);return `<tr style="${d.cancelado?'opacity:.55':''}"><td>${fd(d.data)}</td><td>${d.tipo}${d.cancelado?' <span class="tag t-bad">cancelado</span>':''}</td><td>${d.ini?fd(d.ini)+' → '+fd(d.fim):'—'}</td><td class="muted" style="font-size:12px">${esc((d.itens||[]).join(' · ').slice(0,60))}</td><td class="num">${d.total?brl(d.total):'—'}</td>
+    <td>${fs.map(f=>`<span class="tag ${statusFat(f).startsWith('Paga')?'t-ok':statusFat(f)==='Parcial'?'t-warn':'t-bad'}" title="${statusFat(f)}">${f.n}</span>`).join(' ')||'—'}</td><td>${d.arq.map(a=>linkArq('cont',a)).join(' ')}${celAlerta('d:'+d.id)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Nenhum contrato.</div>'}</div>
+  <div class="grid g2">
+  <div class="card"><h3 style="margin-top:0">Faturas <span class="muted">(${fats.length})</span></h3>${fats.length?`<table><thead><tr><th>Nº</th><th>Emissão</th><th class="num">Valor</th><th class="num">Recebido</th><th>Situação</th><th></th></tr></thead><tbody>${fats.map(f=>`<tr><td><b>${f.n}</b></td><td>${fd(f.emissao)}</td><td class="num">${brl(f.total)}</td><td class="num">${brl(recebFat(f))}</td><td>${tagStatus(statusFat(f))}${celAlerta('f:'+f.id)}</td><td>${f.arq?linkArq('fat',f.arq,'📄'):`<button class="sm sec" onclick="abrirModal(docFatura(DB.faturas.find(x=>x.id==='${f.id}')))">🧾</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhuma fatura.</div>'}</div>
+  <div class="card"><h3 style="margin-top:0">Recebimentos no extrato <span class="muted">(${rec.length})</span></h3>${rec.length?`<table><thead><tr><th>Data</th><th>Pagador</th><th class="num">Valor</th><th>Fatura</th></tr></thead><tbody>${rec.map(e=>`<tr><td>${fd(e.data)}</td><td style="font-size:12px">${esc(e.ident)}</td><td class="num">${brl(e.valor)}</td><td>${e.faturaId?DB.faturas.find(f=>f.id===e.faturaId)?.n:'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum recebimento vinculado.</div>'}</div></div>
+  ${ag.length?`<div class="card"><h3 style="margin-top:0">Locações na agenda <span class="muted">(${ag.length})</span></h3><div class="muted">${ag.sort((a,b)=>b.inicio.localeCompare(a.inicio)).map(x=>`${fd(x.inicio)}–${fd(x.fim)}: ${x.itens.map(i=>esc(eqById(i.eqId)?.nome)).join(', ')}`).join('<br>')}</div></div>`:''}
+  ${props.length?`<div class="card"><h3 style="margin-top:0">Propostas</h3>${props.map(p=>`<div>${p.numero} · ${fd(p.data)} · ${brl(p.total)} ${tagStatus(p.status)}</div>`).join('')}</div>`:''}`;
+}
+function salvarCli(ev,id){ev.preventDefault();const f=ev.target,c=cliById(id);['nome','tipo','doc','rep','telefone','email','cidade','endereco','cep','localUso','notas'].forEach(k=>c[k]=f[k].value.trim());c.alias=f.alias.value.split(';').map(s=>s.trim()).filter(Boolean);
+  let n=0;DB.extrato.forEach(e=>{if(e.valor>0&&!e.clienteId&&c.alias.some(a=>normId(a)===normId(e.ident))){e.clienteId=c.id;n++}});save();render();if(n)alert(`${n} recebimento(s) do extrato vinculado(s) a este cliente pelos nomes de pagador.`)}
+function addInteracao(ev,id){ev.preventDefault();const f=ev.target,c=cliById(id);c.interacoes=c.interacoes||[];c.interacoes.push({id:uid(),data:f.data.value,tipo:f.tipo.value,texto:f.texto.value.trim()});c.proxContato=f.prox.value;c.proxMotivo=f.motivo.value.trim();save();render()}
+function delInteracao(cid,iid){const c=cliById(cid);c.interacoes=c.interacoes.filter(x=>x.id!==iid);save();render()}
+function novoCliente(){const nome=prompt('Nome / razão social do novo cliente:');if(!nome)return;const c={id:uid(),nome:nome.trim(),tipo:'PF',doc:'',alias:[],interacoes:[]};DB.clientes.push(c);save();abrirCliente(c.id)}
+function propCliente(id){const c=cliById(id);propEdit=null;aba='proposta';render();const f=document.getElementById('f_proposta');f.nome.value=c.nome;preencherCliente('proposta',c.nome);scrollTo(0,0)}
+function csvCRM(){const rows=[['Cliente','Tipo','CPF/CNPJ','Telefone','E-mail','Etapa','Locações','Receita total','Receita 12m','Última locação','Próximo contato']].concat(DB.clientes.map(c=>{const m=metricas(c);return [c.nome,c.tipo,c.doc,c.telefone,c.email,m.etapa,m.n,String(m.receita.toFixed(2)).replace('.',','),String(m.r12.toFixed(2)).replace('.',','),m.ult?fd(m.ult):'',c.proxContato?fd(c.proxContato):'']}));
+  baixarArq('clientes_ocularrent.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')}
+
+/* ---------- alertas de conferência ---------- */
+function alertasFat(f){
+  if(f.substituida)return [];const A=[],r=recebFat(f),st=statusFat(f),rs=DB.extrato.filter(e=>e.faturaId===f.id);
+  if(st==='Em aberto'&&diasEntre(f.emissao,hoje())>15)A.push(`Sem pagamento no extrato (emitida em ${fd(f.emissao)})`);
+  if(st==='Parcial')A.push(`Recebido ${brl(r)} de ${brl(f.total)} (faltam ${brl(f.total-r)})`);
+  if(st==='Paga (a maior)')A.push(`Recebido ${brl(r-f.total)} a mais que o faturado (${brl(r)} × ${brl(f.total)})`);
+  rs.filter(e=>diasEntre(f.emissao,e.data)<-10).forEach(e=>A.push(`Pago em ${fd(e.data)}, antes da emissão (${fd(f.emissao)})`));
+  rs.forEach(e=>{const m=String(e.obs||'').match(/\d+/);if(m&&+m[0]!==f.n&&+m[0]<1000)A.push(`Extrato de ${fd(e.data)} cita a fatura nº ${m[0]}`)});
+  const d=f.docId&&DB.docs.find(x=>x.id===f.docId);
+  if(!d&&!f.contratoId)A.push('Sem contrato vinculado');
+  if(d){const s=somaFatDoc(d);if(d.total&&Math.abs(s-d.total)>1)A.push(`Contrato de ${brl(d.total)} × ${brl(s)} faturado`);
+    if(f.ini&&d.ini&&d.fim&&d.fim>=d.ini&&(f.ini<addD(d.ini,-3)||(f.fim||f.ini)>addD(d.fim,3)))A.push(`Período ${fd(f.ini)}–${fd(f.fim)} fora do contrato (${fd(d.ini)}–${fd(d.fim)})`)}
+  return A}
+const somaFatDoc=d=>DB.faturas.filter(f=>f.docId===d.id&&!f.substituida).reduce((s,f)=>s+f.total,0);
+function alertasDoc(d){
+  if(d.cancelado||d.tipo==='Cotação')return [];const A=[],fs=DB.faturas.filter(f=>f.docId===d.id&&!f.substituida);
+  if(d.ini&&d.fim&&d.fim<d.ini)A.push(`Término (${fd(d.fim)}) antes do início (${fd(d.ini)})`);
+  if(d.tipo==='Contrato'&&!fs.length&&(d.ini||d.data)&&(d.ini||d.data)<hoje())A.push('Sem fatura vinculada');
+  if(fs.length&&d.total&&Math.abs(somaFatDoc(d)-d.total)>1)A.push(`Faturado ${brl(somaFatDoc(d))} × contrato de ${brl(d.total)}`);
+  return A}
+function alertasExt(e){return e.valor>0&&e.cls==='RECEITA DE ALUGUEL'&&!e.faturaId&&!e.lancId?['Recebimento de aluguel sem fatura vinculada']:[]}
+function alertasDe(key){const [t,id]=[key[0],key.slice(2)];
+  if(t==='f'){const f=DB.faturas.find(x=>x.id===id);return f?alertasFat(f):[]}
+  if(t==='d'){const d=DB.docs.find(x=>x.id===id);return d?alertasDoc(d):[]}
+  const e=DB.extrato.find(x=>x.id===id);return e?alertasExt(e):[]}
+function alertaPend(key,A){A=A||alertasDe(key);return A.length>0&&(DB.alertasOk||{})[key]?.sig!==A.join('|')}
+function alertasPendentes(){return {fat:DB.faturas.filter(f=>alertaPend('f:'+f.id,alertasFat(f))),doc:DB.docs.filter(d=>alertaPend('d:'+d.id,alertasDoc(d))),ext:DB.extrato.filter(e=>alertaPend('e:'+e.id,alertasExt(e)))}}
+function celAlerta(key,A){A=A||alertasDe(key);if(!A.length)return '';
+  const ok=(DB.alertasOk||{})[key];
+  if(ok&&ok.sig===A.join('|'))return `<span class="alok" title="Conferido em ${fd(ok.data)}${ok.nota?': '+esc(ok.nota):''}\n\n${esc(A.join('\n'))}\n\n(clique para reabrir)" onclick="reabrirAlerta('${key}')">✓ conferido${ok.nota?' · '+esc(ok.nota.slice(0,30)):''}</span>`;
+  return `<div class="alerta">${A.map(a=>`<div>⚠ ${esc(a)}</div>`).join('')}<button class="sm sec" onclick="okAlerta('${key}')" title="Marcar como conferido">✓ ok</button></div>`}
+function okAlerta(key){const A=alertasDe(key);const nota=prompt('Conferido. Observação (opcional):\n\n'+A.join('\n'),'');if(nota===null)return;DB.alertasOk=DB.alertasOk||{};DB.alertasOk[key]={sig:A.join('|'),nota:nota.trim(),data:hoje()};save();render()}
+function reabrirAlerta(key){if(!confirm('Reabrir este alerta?'))return;delete DB.alertasOk[key];save();render()}
+function resumoAlertas(){const P=alertasPendentes(),n=P.fat.length+P.doc.length+P.ext.length;if(!n)return '';
+  return `<div class="card" style="border-left:4px solid var(--warn)"><b>⚠ ${n} alerta(s) para conferir</b> — 
+   <a href="#" onclick="finSub='faturas';fatFiltro.st='⚠ Com alerta';ir('financeiro');return false">${P.fat.length} fatura(s)</a> ·
+   <a href="#" onclick="contSub='pastas';docFiltro.al=true;docFiltro.tipo='Todos';ir('contrato');return false">${P.doc.length} contrato(s)</a> ·
+   <a href="#" onclick="finSub='extrato';extFiltro.so='alerta';ir('financeiro');return false">${P.ext.length} recebimento(s) sem fatura</a>
+   <span class="muted"> · Ao conferir, clique em “✓ ok”. O alerta volta se os dados mudarem.</span></div>`}
+
+function migrar(d){
+  if(!d.extrato||!d.extrato.length&&!d.v3){const prev=DB;DB=d;d.extrato=seedExtrato();DB=prev}
+  if(!d.v3){AQUIS.forEach(([n,dt,v])=>{const e=d.equipamentos.find(x=>x.nome===n);if(e&&!e.custo){e.custo=v;e.aquisicao=dt}});d.v3=true}
+  d.config.pastaContratos=d.config.pastaContratos||'../CONTRATOS - OCULAR RENT/CONTRATOS - OCULAR RENT/';d.config.pastaFaturas=d.config.pastaFaturas||'../FATURAS - OCULAR RENT/FATURAS - OCULAR/';
+  d.docs=d.docs||[];d.faturas=d.faturas||[];migrarCRM(d);
+  d.v5=true
+}
+function uid(){return Math.random().toString(36).slice(2,10)}
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fd=d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR'):'—';
+const fdl=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+function hoje(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+const addM=(d,m)=>{const x=new Date(d+'T12:00');x.setMonth(x.getMonth()+ +m);return x.toISOString().slice(0,10)};
+const addD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+ +n);return x.toISOString().slice(0,10)};
+const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eqById=id=>DB.equipamentos.find(e=>e.id===id);
+const modById=id=>DB.modelos.find(m=>m.id===id);
+const modDe=eqId=>modById(eqById(eqId)?.modeloId)||{};
+function numero(pref){const k=pref+'-'+new Date().getFullYear();DB.seq[k]=(DB.seq[k]||0)+1;return k+'-'+String(DB.seq[k]).padStart(3,'0')}
+function extenso(n){
+  const cent=Math.round(n*100)%100;n=Math.floor(Math.round(n*100)/100);
+  const u=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const d=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const c=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const t=x=>{if(x===100)return 'cem';const r=[];if(x>=100){r.push(c[Math.floor(x/100)]);x%=100}if(x>=20){r.push(d[Math.floor(x/10)]);x%=10;if(x)r.push(u[x])}else if(x)r.push(u[x]);return r.join(' e ')};
+  const g=[];const mi=Math.floor(n/1e6),mil=Math.floor(n%1e6/1000),r=n%1000;
+  if(mi)g.push(mi===1?'um milhão':t(mi)+' milhões');if(mil)g.push(mil===1?'mil':t(mil)+' mil');if(r)g.push(t(r));
+  let s=!g.length?'zero':g.length===1?g[0]:g.slice(0,-1).join(' ')+((r&&(r<100||r%100===0))?' e ':' ')+g[g.length-1];
+  s+=n===1?' real':' reais';if(cent)s+=' e '+t(cent)+(cent===1?' centavo':' centavos');return s;
+}
+const reais=v=>brl(v)+' ('+extenso(v)+')';
+const dd=n=>String(n).padStart(2,'0')+' ('+extenso(n).replace(/ reais?$/,'').replace(/^um$/,'um')+')';
+
+/* ================= PREÇO (TABELA BASE) ================= */
+function precoModelo(m,dias){
+  const t=[[1,m.diaria],[7,m.semanal],[15,m.quinzenal],[30,m.mensal]].filter(x=>+x[1]>0);
+  if(!t.length||!dias)return 0;
+  const low=t.filter(x=>x[0]<=dias).pop(),up=t.find(x=>x[0]>dias);
+  let v=low?low[1]/low[0]*dias:up[1];if(low&&up)v=Math.min(v,up[1]);
+  return Math.round(v);
+}
+function aplicarDesconto(bruto,desc){
+  desc=String(desc||'').trim().replace(/\s/g,'');if(!desc)return {total:bruto,valor:0};
+  let v;if(desc.endsWith('%'))v=bruto*parseFloat(desc.replace(',','.'))/100;else v=parseFloat(desc.replace(/\./g,'').replace(',','.'));
+  if(!isFinite(v)||v<0)v=0;v=Math.min(v,bruto);return {total:Math.round((bruto-v)*100)/100,valor:Math.round(v*100)/100};
+}
+
+/* ================= OCUPAÇÃO / ESTOQUE ================= */
+// Só contrato EFETIVADO (assinado e arquivado) entra na disponibilidade. Rascunho/Enviado não bloqueiam.
+const bloqueia=c=>c.status==='Efetivado'||c.status==='Encerrado';
+const pendenteCont=c=>c.status==='Rascunho'||c.status==='Enviado';
+function ocupacoes(eqId){return DB.contratos.filter(c=>bloqueia(c)&&c.itens.some(i=>i.eqId===eqId))}
+function livreNoPeriodo(eqId,ini,fim,ignorar){
+  const e=eqById(eqId);if(!e||e.manual==='Manutenção'||e.manual==='Baixado'||e.manual==='Locado')return false;
+  return !ocupacoes(eqId).some(c=>c.id!==ignorar&&c.status==='Efetivado'&&c.inicio<=fim&&ini<=c.fim);
+}
+// unidade já usada por outro contrato gerado (não efetivado) no mesmo período
+const emPendente=(eqId,ini,fim,ignorar)=>DB.contratos.some(c=>c.id!==ignorar&&pendenteCont(c)&&c.inicio<=fim&&ini<=c.fim&&c.itens.some(i=>i.eqId===eqId));
+function contratoAtual(eqId){const h=hoje();return ocupacoes(eqId).find(c=>c.status==='Efetivado'&&c.inicio<=h&&h<=c.fim)}
+function statusAtual(e){
+  if(e.manual==='Manutenção'||e.manual==='Baixado')return e.manual;
+  if(contratoAtual(e.id))return 'Locado';
+  if(e.manual==='Locado')return 'Locado';
+  return ocupacoes(e.id).some(c=>c.status==='Efetivado'&&c.inicio>hoje())?'Reservado':'Disponível';
+}
+function ondeEsta(e){const c=contratoAtual(e.id);return c?`${esc(c.cliente.nome)} <span class="muted">(até ${fd(c.fim)})</span>`:esc(e.local)}
+// distribui unidades livres por modelo (prefere as que não estão em outro contrato gerado)
+function alocar(pedido,ini,fim,ignorar){
+  const itens=[],faltas=[];
+  pedido.forEach(p=>{const m=modById(p.modeloId);const livres=DB.equipamentos.filter(e=>e.modeloId===p.modeloId&&livreNoPeriodo(e.id,ini,fim,ignorar)).sort((a,b)=>emPendente(a.id,ini,fim,ignorar)-emPendente(b.id,ini,fim,ignorar));
+    if(livres.length<p.qtd)faltas.push(`${m.nome}: pedido ${p.qtd}, livre(s) ${livres.length}`);
+    livres.slice(0,p.qtd).forEach(e=>itens.push({eqId:e.id,valor:p.valorUnit}))});
+  return {itens,faltas};
+}
+const tagStatus=s=>`<span class="tag ${({'Disponível':'t-ok','Locado':'t-info','Reservado':'t-warn','Manutenção':'t-bad','Baixado':'t-mute','Rascunho':'t-mute','Enviada':'t-warn','Enviado':'t-warn','Aceita':'t-ok','Recusada':'t-bad','Expirada':'t-mute','Efetivado':'t-ok','Encerrado':'t-mute','Cancelado':'t-bad','Pago':'t-ok','Pendente':'t-warn','Atrasado':'t-bad','Contratada':'t-info','Paga':'t-ok','Paga (a maior)':'t-ok','Parcial':'t-warn','Em aberto':'t-bad','Substituída':'t-mute'})[s]||'t-mute'}">${s}</span>`;
+function statusLanc(l){if(l.pago)return 'Pago';return l.venc<hoje()?'Atrasado':'Pendente'}
+function atualizarStatusAutomaticos(){const h=hoje();let mud=false;
+  DB.contratos.forEach(c=>{if(c.status==='Efetivado'&&c.fim<h){c.status='Encerrado';mud=true}});
+  DB.propostas.forEach(p=>{if(p.status==='Enviada'&&addD(p.data,p.validade)<h){p.status='Expirada';mud=true}});
+  if(mud)save();}
+
+/* ================= NAVEGAÇÃO ================= */
+const ABAS=[['inicio','🏠 Início'],['proposta','📄 Envio de Proposta'],['contrato','✍️ Envio de Contrato'],['financeiro','💰 Controle Financeiro'],['disponibilidade','📅 Controle de Disponibilidade'],['estoque','📦 Controle de Estoque'],['precos','💲 Tabela de Preços'],['crm','👥 Clientes (CRM)']];
+let aba='inicio';
+function ir(a){aba=a;render()}
+function render(){if(!DB||!AUTH.dek)return;
+  atualizarStatusAutomaticos();
+  document.getElementById('nav').innerHTML=ABAS.map(([k,l])=>`<button class="${k===aba||(k==='crm'&&aba==='cliente')?'active':''}" onclick="ir('${k}')">${l}</button>`).join('');
+  document.getElementById('view').innerHTML=({inicio:vInicio,proposta:vProposta,contrato:vContrato,financeiro:vFinanceiro,disponibilidade:vDisp,estoque:vEstoque,config:vConfig,crm:vCRM,cliente:vCliente,precos:vPrecos})[aba]();
+  if(aba==='proposta'||aba==='contrato')recalc(aba);
+}
+
+/* ================= INÍCIO ================= */
+function vInicio(){
+  const h=hoje(),mes=h.slice(0,7);
+  const rec=DB.lancamentos.filter(l=>l.tipo==='Receita'&&l.venc.slice(0,7)===mes).reduce((s,l)=>s+ +l.valor,0);
+  const atras=DB.lancamentos.filter(l=>l.tipo==='Receita'&&statusLanc(l)==='Atrasado');
+  const st=DB.equipamentos.filter(e=>e.manual!=='Baixado').map(statusAtual);
+  const propAbertas=DB.propostas.filter(p=>p.status==='Enviada').length;
+  const prox=DB.contratos.filter(c=>c.status==='Efetivado');const aEfetivar=DB.contratos.filter(pendenteCont).length;
+  const retiradas=prox.filter(c=>c.inicio>=h&&c.inicio<=addD(h,7));
+  const devol=prox.filter(c=>c.fim>=h&&c.fim<=addD(h,7));
+  const tiles=[['proposta','📄','Envio de Proposta','Preço pela tabela base, desconto livre e envio'],['contrato','✍️','Envio de Contrato','Gerar contrato e efetivar com o assinado arquivado'],['financeiro','💰','Controle Financeiro','Recebíveis, despesas e inadimplência'],['disponibilidade','📅','Controle de Disponibilidade','Agenda de ocupação de cada unidade'],['estoque','📦','Controle de Estoque','Situação, localização e retorno das unidades'],['precos','💲','Tabela de Preços','Faixas de preço, simulador, reajuste e PDF para cliente']];
+  const lin=(c,txt)=>`<div class="muted">• ${txt} — <b>${esc(c.cliente.nome)}</b>: ${c.itens.map(i=>esc(eqById(i.eqId)?.nome)).join(', ')}</div>`;
+  return `<h2>Painel operacional</h2>
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="kpi"><div class="l">A receber no mês</div><div class="v">${brl(rec)}</div><div class="muted">${(()=>{const o=extratoOrdenado(),u=o.at(-1);return u?`Saldo em conta: ${brl(saldos()[u.id])} (extrato até ${fd(u.data)})`:''})()}</div></div>
+    <div class="kpi" style="border-left-color:var(--bad)"><div class="l">Em atraso</div><div class="v">${brl(atras.reduce((s,l)=>s+ +l.valor,0))}</div><div class="muted">${atras.length} lançamento(s)</div></div>
+    <div class="kpi" style="border-left-color:var(--ok)"><div class="l">Unidades disponíveis</div><div class="v">${st.filter(s=>s==='Disponível').length} / ${st.length}</div><div class="muted">${st.filter(s=>s==='Locado').length} locada(s) · ${st.filter(s=>s==='Reservado').length} reservada(s) · ${st.filter(s=>s==='Manutenção').length} manutenção</div></div>
+    <div class="kpi" style="border-left-color:var(--warn)"><div class="l">Propostas aguardando</div><div class="v">${propAbertas}</div><div class="muted">${aEfetivar} contrato(s) gerado(s) a efetivar</div></div>
+  </div>
+  ${resumoAlertas()}<div class="card"><h3 style="margin-top:0">📦 Próximos 7 dias</h3>
+    ${retiradas.map(c=>lin(c,'Retirada em '+fd(c.inicio))).join('')}${devol.map(c=>lin(c,'Devolução em '+fd(c.fim))).join('')}
+    ${atras.slice(0,5).map(l=>`<div class="muted">• <span class="warn">Atrasado</span>: ${esc(l.descricao)} · ${brl(l.valor)} · venc. ${fd(l.venc)}</div>`).join('')}
+    ${!retiradas.length&&!devol.length&&!atras.length?'<div class="muted">Nenhuma retirada, devolução ou atraso.</div>':''}
+  </div>
+  <div class="grid g3">${tiles.map(t=>`<div class="card tile" onclick="ir('${t[0]}')"><div class="ic">${t[1]}</div><h3>${t[2]}</h3><p>${t[3]}</p></div>`).join('')}</div>`;
+}
+
+/* ================= FORMULÁRIO COMUM (proposta e contrato) ================= */
+const PRAZOS=[1,2,7,15,30,60,90,180];
+function formPedido(k,o){
+  const cl=o.cliente||{};
+  const qtd=id=>(o.pedido||[]).find(p=>p.modeloId===id)?.qtd||0;
+  return `<form id="f_${k}" onsubmit="salvar_${k}(event)" oninput="recalc('${k}')">
+  <h3 style="margin-top:0">1. Contratante</h3>
+  <div class="grid g4">
+    <div><label>Tipo</label><select name="tipo">${['PF','PJ'].map(t=>`<option ${cl.tipo===t?'selected':''} value="${t}">${t==='PF'?'Pessoa física (CPF)':'Pessoa jurídica (CNPJ)'}</option>`).join('')}</select></div>
+    <div style="grid-column:span 2"><label>Nome / razão social</label><input name="nome" required list="dlCli" value="${esc(cl.nome)}" onchange="preencherCliente('${k}',this.value)"><datalist id="dlCli">${DB.clientes.map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist></div>
+    <div><label>CPF / CNPJ</label><input name="doc" required value="${esc(cl.doc)}"></div>
+    <div><label>Representante (se PJ)</label><input name="rep" value="${esc(cl.rep)}"></div>
+    <div style="grid-column:span 2"><label>Endereço</label><input name="endereco" required value="${esc(cl.endereco)}"></div>
+    <div><label>CEP</label><input name="cep" value="${esc(cl.cep)}"></div>
+    <div><label>Cidade/UF</label><input name="cidade" value="${esc(cl.cidade||'São Paulo/SP')}"></div>
+    <div><label>Telefone / WhatsApp</label><input name="telefone" value="${esc(cl.telefone)}"></div>
+    <div><label>E-mail</label><input name="email" type="email" value="${esc(cl.email)}"></div>
+    <div><label>Local de utilização <span class="muted">(vazio = endereço)</span></label><input name="localUso" value="${esc(cl.localUso)}"></div>
+  </div>
+  <h3>2. Prazo de locação</h3>
+  <div class="grid g4">
+    <div><label>Data de retirada (início)</label><input type="date" name="inicio" required value="${o.inicio||addD(hoje(),1)}"></div>
+    <div><label>Quantidade de dias</label><input type="number" min="1" name="dias" required value="${o.dias||30}"></div>
+    <div><label>Devolução (calculada)</label><input name="fim" readonly></div>
+    <div><label>Atalhos</label><div class="row">${PRAZOS.map(p=>`<button type="button" class="chip" onclick="this.form.dias.value=${p};recalc('${k}')">${p}d</button>`).join('')}</div></div>
+  </div>
+  <h3>3. Equipamentos</h3>
+  <table><thead><tr><th>Modelo</th><th class="num">Livres no período</th><th style="width:110px">Quantidade</th><th class="num">Preço tabela (período)</th></tr></thead><tbody>
+  ${DB.modelos.filter(m=>DB.equipamentos.some(e=>e.modeloId===m.id&&e.manual!=='Baixado')).map(m=>`<tr><td>${esc(m.nome)}</td><td class="num" id="${k}_liv_${m.id}"></td><td><input type="number" min="0" name="q_${m.id}" value="${qtd(m.id)}"></td><td class="num" id="${k}_pr_${m.id}"></td></tr>`).join('')}
+  </tbody></table>
+  <div class="grid g3" style="margin-top:12px">
+    <div><label>Desconto (campo aberto: "10%" ou valor em R$, ex. "200")</label><input name="desconto" value="${esc(o.desconto)}"></div>
+    <div style="grid-column:span 2"><label>Observações (opcional, entra no documento)</label><input name="obs" value="${esc(o.obs)}"></div>
+  </div>
+  <div class="resumo" id="${k}_resumo"></div>
+  <div class="row" style="margin-top:14px"><button>💾 ${k==='proposta'?'Salvar e gerar proposta':'Salvar e gerar contrato'}</button>
+   ${o.id?`<button type="button" class="sec" onclick="${k==='proposta'?'propEdit':'contEdit'}=null;render()">Cancelar edição</button>`:''}</div>
+  </form>`;
+}
+function preencherCliente(k,nome){const c=DB.clientes.find(x=>x.nome===nome);if(!c)return;const f=document.getElementById('f_'+k);
+  ['tipo','doc','rep','endereco','cep','cidade','telefone','email','localUso'].forEach(x=>{if(f[x])f[x].value=c[x]||''});recalc(k)}
+function lerPedido(k){
+  const f=document.getElementById('f_'+k);const dias=Math.max(1,+f.dias.value||1);const ini=f.inicio.value;const fim=ini?addD(ini,dias-1):'';
+  const cliente={};['tipo','nome','doc','rep','endereco','cep','cidade','telefone','email','localUso'].forEach(x=>cliente[x]=f[x].value.trim());
+  const pedido=DB.modelos.map(m=>({modeloId:m.id,qtd:+(f['q_'+m.id]?.value)||0,valorUnit:precoModelo(m,dias)})).filter(p=>p.qtd>0);
+  const bruto=pedido.reduce((s,p)=>s+p.qtd*p.valorUnit,0);
+  const d=aplicarDesconto(bruto,f.desconto.value);
+  return {f,cliente,inicio:ini,dias,fim,pedido,bruto,desconto:f.desconto.value.trim(),descValor:d.valor,total:d.total,obs:f.obs.value.trim()};
+}
+function recalc(k){
+  const f=document.getElementById('f_'+k);if(!f)return;const p=lerPedido(k);f.fim.value=p.fim?fd(p.fim):'';
+  const ign=k==='contrato'?contEdit?.id:null;
+  DB.modelos.forEach(m=>{const el=document.getElementById(`${k}_liv_${m.id}`);if(!el)return;
+    const liv=p.inicio?DB.equipamentos.filter(e=>e.modeloId===m.id&&livreNoPeriodo(e.id,p.inicio,p.fim,ign)).length:0;
+    const q=+f['q_'+m.id].value||0;el.innerHTML=q>liv?`<span class="warn">${liv}</span>`:liv;
+    const pr=precoModelo(m,p.dias);document.getElementById(`${k}_pr_${m.id}`).innerHTML=pr?brl(pr)+(q>1?` × ${q} = <b>${brl(pr*q)}</b>`:''):'<span class="warn">sem preço na tabela</span>'});
+  const falta=p.pedido.filter(x=>{const liv=DB.equipamentos.filter(e=>e.modeloId===x.modeloId&&livreNoPeriodo(e.id,p.inicio,p.fim,ign)).length;return x.qtd>liv});
+  document.getElementById(k+'_resumo').innerHTML=p.pedido.length?`Período: <b>${fd(p.inicio)} a ${fd(p.fim)}</b> (${p.dias} dia${p.dias>1?'s':''}) · Tabela: ${brl(p.bruto)}${p.descValor?` · Desconto: −${brl(p.descValor)}`:''}<div class="tot">Total: ${brl(p.total)}</div>
+    ${p.dias>31?`<div class="muted">Cobrança em ${Math.ceil(p.dias/30)} parcelas antecipadas a cada 30 dias.</div>`:'<div class="muted">Pagamento único antecipado, até a retirada.</div>'}
+    ${falta.length?`<div class="warn">⚠ Sem unidades suficientes no período: ${falta.map(x=>modById(x.modeloId).nome).join(', ')}${k==='proposta'?' (a proposta pode ser salva, mas o contrato só usará as livres)':''}</div>`:''}`
+    :'<span class="muted">Escolha ao menos um equipamento.</span>';
+}
+function guardarCliente(cl){const d=dgt(cl.doc);let i=d.length>=11?DB.clientes.findIndex(c=>dgt(c.doc)===d):-1;if(i<0)i=DB.clientes.findIndex(c=>normId(c.nome)===normId(cl.nome));if(i>=0){DB.clientes[i]={...DB.clientes[i],...Object.fromEntries(Object.entries(cl).filter(([k,v])=>v))};return DB.clientes[i]}const n={id:uid(),alias:[],interacoes:[],...cl};DB.clientes.push(n);return n}
+
+/* ================= PROPOSTA ================= */
+let propEdit=null;
+function vProposta(){
+  return `<h2>Envio de Proposta</h2>
+  <div class="card">${propEdit?`<div class="muted" style="margin-bottom:8px">Editando ${propEdit.numero}</div>`:''}${formPedido('proposta',propEdit||{})}</div>
+  <div class="card"><h3 style="margin-top:0">Propostas</h3>${tabelaPropostas()}</div>`;
+}
+function salvar_proposta(ev){
+  ev.preventDefault();const p=lerPedido('proposta');if(!p.pedido.length)return alert('Escolha ao menos um equipamento.');
+  const o=propEdit||{id:uid(),numero:numero('OR-P'),status:'Rascunho',data:hoje(),validade:+DB.config.validadeProposta||7};
+  Object.assign(o,{cliente:p.cliente,inicio:p.inicio,dias:p.dias,fim:p.fim,pedido:p.pedido,bruto:p.bruto,desconto:p.desconto,descValor:p.descValor,total:p.total,obs:p.obs});
+  if(!DB.propostas.includes(o))DB.propostas.unshift(o);guardarCliente(p.cliente);save();propEdit=null;render();abrirModal(docProposta(o));
+}
+function tabelaPropostas(){
+  if(!DB.propostas.length)return '<div class="empty">Nenhuma proposta ainda.</div>';
+  return `<table><thead><tr><th>Nº</th><th>Cliente</th><th>Período</th><th>Equipamentos</th><th class="num">Total</th><th>Status</th><th>Ações</th></tr></thead><tbody>${DB.propostas.map(p=>`<tr><td>${p.numero}</td><td>${esc(p.cliente.nome)}</td><td>${fd(p.inicio)} → ${fd(p.fim)}<br><span class="muted">${p.dias} dias</span></td>
+    <td class="muted">${p.pedido.map(x=>x.qtd+'× '+esc(modById(x.modeloId)?.nome)).join('<br>')}</td><td class="num">${brl(p.total)}${p.descValor?`<br><span class="muted">desc. ${brl(p.descValor)}</span>`:''}</td><td>${tagStatus(p.status)}</td>
+    <td><div class="row"><button class="sm" onclick="abrirModal(docProposta(DB.propostas.find(x=>x.id==='${p.id}')))">Ver/PDF</button><button class="sm sec" onclick="enviar('prop','${p.id}','email')">✉ E-mail</button><button class="sm sec" onclick="enviar('prop','${p.id}','wa')">WhatsApp</button>
+    ${p.status!=='Contratada'?`<button class="sm" onclick="propostaParaContrato('${p.id}')">→ Gerar contrato</button>`:''}</div>
+    <div class="row" style="margin-top:4px"><select style="width:auto;padding:3px" onchange="DB.propostas.find(x=>x.id==='${p.id}').status=this.value;save();render()">${['Rascunho','Enviada','Aceita','Recusada','Expirada','Contratada'].map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select>
+    <button class="sm sec" onclick="propEdit=DB.propostas.find(x=>x.id==='${p.id}');render();scrollTo(0,0)">Editar</button><button class="sm danger" onclick="excluir('propostas','${p.id}')">✕</button></div></td></tr>`).join('')}</tbody></table>`;
+}
+function docProposta(p){
+  const C=DB.config;
+  return `<div class="doc"><div class="hd"><b>OR</b> OcularRent<small>LOCAÇÃO DE EQUIPAMENTOS OFTALMOLÓGICOS</small></div>
+  <div class="kick">PROPOSTA COMERCIAL DE LOCAÇÃO · Nº ${p.numero}</div>
+  <table class="kv" style="margin-top:12px"><tr><td>Data de emissão</td><td>${fd(p.data)}</td></tr><tr><td>Validade</td><td>${p.validade} dias (até ${fd(addD(p.data,p.validade))})</td></tr>
+  <tr><td>Cliente</td><td>${esc(p.cliente.nome)}${p.cliente.doc?' — '+(p.cliente.tipo==='PJ'?'CNPJ ':'CPF ')+esc(p.cliente.doc):''}</td></tr>${p.cliente.rep?`<tr><td>A/C</td><td>${esc(p.cliente.rep)}</td></tr>`:''}</table>
+  <p>Prezado(a) cliente,</p><p>A OcularRent tem o prazer de apresentar sua proposta de locação. Nosso compromisso é garantir que o profissional de saúde visual tenha a ferramenta certa, no momento certo, com suporte para confiar — sem a necessidade de imobilizar capital na aquisição do equipamento.</p>
+  <h4>01 · Equipamentos e valores</h4>
+  <table><tr><th>Equipamento</th><th style="text-align:center">Qtd.</th><th style="text-align:right">Valor unit. (período)</th><th style="text-align:right">Subtotal</th></tr>
+  ${p.pedido.map(x=>`<tr><td>${esc(modById(x.modeloId)?.nome)}</td><td style="text-align:center">${String(x.qtd).padStart(2,'0')}</td><td style="text-align:right">${brl(x.valorUnit)}</td><td style="text-align:right">${brl(x.qtd*x.valorUnit)}</td></tr>`).join('')}
+  ${p.descValor?`<tr><td colspan="3" style="text-align:right">Desconto${String(p.desconto).includes('%')?' ('+esc(p.desconto)+')':''}</td><td style="text-align:right">− ${brl(p.descValor)}</td></tr>`:''}
+  <tr><th colspan="3" style="text-align:right">TOTAL DA LOCAÇÃO</th><th style="text-align:right">${brl(p.total)}</th></tr></table>
+  <h4>02 · Período</h4>
+  <table class="kv"><tr><td>Período de locação</td><td>${fdl(p.inicio)} a ${fdl(p.fim)} — ${p.dias} dia(s)</td></tr><tr><td>Retirada e devolução</td><td>${esc(C.localRetirada)}</td></tr>
+  <tr><td>Pagamento</td><td>${p.dias>31?`${Math.ceil(p.dias/30)} parcelas antecipadas, a cada 30 dias, via PIX`:'Antecipado, até a data de retirada, via PIX'} (chave ${esc(C.pix)})</td></tr></table>
+  <h4>03 · Condições gerais</h4>
+  <ol><li>Equipamentos entregues revisados e em perfeito estado, com Termo de Entrega e Vistoria na retirada e na devolução.</li>
+  <li>Cancelamento sem custo até ${C.cancelDias} dias antes da retirada; após esse prazo, multa de ${C.cancelMulta}% do valor total.</li>
+  <li>Renovação mediante novo pagamento com antecedência mínima de ${C.renovAntecedencia} dias do término, sujeita à disponibilidade.</li>
+  <li>Reserva das unidades garantida somente após assinatura do contrato.</li>
+  ${p.obs?`<li>${esc(p.obs)}</li>`:''}</ol>
+  <h4>04 · Aceite</h4><p>Declaro estar de acordo com as condições desta proposta, que serão formalizadas em Contrato de Locação.</p>
+  <div class="sig"><div>_______________________________<br><b>OCULARRENT</b><br>${esc(C.rep)}</div><div>_______________________________<br><b>CLIENTE</b><br>${esc(p.cliente.rep||p.cliente.nome)}<br>Data: ___/___/______</div></div>
+  <div class="ft">${esc(C.razao)} · CNPJ ${esc(C.cnpj)} · ${esc(C.email)}</div></div>`;
+}
+function propostaParaContrato(id){
+  const p=DB.propostas.find(x=>x.id===id);
+  const {itens,faltas}=alocar(p.pedido,p.inicio,p.fim);
+  if(!itens.length)return alert('Nenhuma unidade livre para o período da proposta. Edite as datas da proposta.');
+  if(faltas.length&&!confirm('Unidades insuficientes no período:\n'+faltas.join('\n')+'\n\nGerar o contrato apenas com as unidades livres?'))return;
+  const bruto=itens.reduce((s,i)=>s+i.valor,0);
+  const desc=faltas.length&&!String(p.desconto).includes('%')&&p.desconto?String(Math.round(p.descValor*bruto/p.bruto*100)/100):p.desconto;
+  const d=aplicarDesconto(bruto,desc);
+  const c={id:uid(),numero:numero('OR-C'),propostaId:p.id,cliente:{...p.cliente},inicio:p.inicio,dias:p.dias,fim:p.fim,itens,bruto,desconto:desc,descValor:d.valor,total:d.total,obs:p.obs,status:'Rascunho',data:hoje()};
+  c.clienteId=guardarCliente(c.cliente).id;DB.contratos.unshift(c);p.status='Contratada';save();contSub='gerar';ir('contrato');abrirModal(docContrato(c));
+}
+
+/* ================= CONTRATO ================= */
+let contEdit=null,contSub='gerar',mostrarHist=false;
+function vContrato(){
+  const o=contEdit?{...contEdit,pedido:agrupar(contEdit.itens)}:{};
+  const pend=DB.contratos.filter(pendenteCont);
+  const sub=`<div class="subtabs"><button class="${contSub==='gerar'?'on':''}" onclick="contSub='gerar';render()">✍️ Gerar contrato</button><button class="${contSub==='efetivar'?'on':''}" onclick="contSub='efetivar';contEdit=null;render()">✅ Efetivar contrato${pend.length?` <span class="badge">${pend.length}</span>`:''}</button><button class="${contSub==='pastas'?'on':''}" onclick="contSub='pastas';contEdit=null;render()">📁 Contratos das pastas <span class="muted">(${DB.docs.filter(d=>d.tipo==='Contrato').length})</span></button></div>`;
+  if(contSub==='pastas')return `<h2>Envio de Contrato</h2>${sub}${resumoAlertas()}${vDocsPasta()}`;
+  if(contSub==='gerar')return `<h2>Envio de Contrato</h2>${sub}
+  <div class="card">${contEdit?`<div class="muted" style="margin-bottom:8px">Editando ${contEdit.numero}. As unidades serão realocadas.</div>`:'<div class="muted" style="margin-bottom:8px">Preencha só o contratante, o prazo e os equipamentos. Unidades, valores, datas e cláusulas são preenchidos automaticamente. Para partir de uma proposta, use “→ Gerar contrato” na aba Proposta.<br><b>O contrato gerado ainda não bloqueia a agenda</b>: as unidades só são reservadas quando o contrato é efetivado.</div>'}
+  ${formPedido('contrato',o)}</div>
+  <div class="card"><h3 style="margin-top:0">Contratos gerados, aguardando efetivação</h3>${tabelaPendentes(pend)}</div>`;
+  const arq=DB.contratos.filter(c=>!pendenteCont(c)&&(mostrarHist||!c.importado));
+  return `<h2>Envio de Contrato</h2>${sub}
+  <div class="card"><h3 style="margin-top:0">Aguardando efetivação</h3><p class="muted" style="margin-top:0">Ao efetivar, você anexa o contrato assinado (PDF ou foto), que fica arquivado. As unidades passam a ser bloqueadas no Controle de Disponibilidade e a cobrança é lançada no Controle Financeiro.</p>${tabelaPendentes(pend)}</div>
+  <div class="card"><div class="row" style="margin-bottom:8px"><h3 style="margin:0;flex:1">Contratos efetivados (arquivo)</h3><label style="margin:0"><input type="checkbox" style="width:auto" ${mostrarHist?'checked':''} onchange="mostrarHist=this.checked;render()"> mostrar histórico importado da agenda</label></div>${tabelaArquivo(arq)}</div>`;
+}
+function agrupar(itens){const g={};itens.forEach(i=>{const m=eqById(i.eqId).modeloId;g[m]=g[m]||{modeloId:m,qtd:0};g[m].qtd++});return Object.values(g)}
+function salvar_contrato(ev){
+  ev.preventDefault();const p=lerPedido('contrato');if(!p.pedido.length)return alert('Escolha ao menos um equipamento.');
+  const c=contEdit||{id:uid(),numero:numero('OR-C'),status:'Rascunho',data:hoje()};
+  const {itens,faltas}=alocar(p.pedido,p.inicio,p.fim,c.id);
+  if(faltas.length)return alert('Sem unidades suficientes no período:\n'+faltas.join('\n'));
+  Object.assign(c,{cliente:p.cliente,inicio:p.inicio,dias:p.dias,fim:p.fim,itens,bruto:p.bruto,desconto:p.desconto,descValor:p.descValor,total:p.total,obs:p.obs});
+  if(!DB.contratos.includes(c))DB.contratos.unshift(c);
+  c.clienteId=guardarCliente(p.cliente).id;save();contEdit=null;render();abrirModal(docContrato(c));
+}
+// situação das unidades de um contrato gerado frente aos já efetivados
+function checarUnidades(c){
+  const usadas=new Set(),trocas=[],faltas=[],novos=[];
+  c.itens.forEach(i=>{if(livreNoPeriodo(i.eqId,c.inicio,c.fim,c.id)&&!usadas.has(i.eqId)){usadas.add(i.eqId);novos.push(i);return}
+    const m=eqById(i.eqId).modeloId;
+    const alt=DB.equipamentos.find(e=>e.modeloId===m&&!usadas.has(e.id)&&!c.itens.some(x=>x.eqId===e.id&&x!==i&&livreNoPeriodo(x.eqId,c.inicio,c.fim,c.id))&&livreNoPeriodo(e.id,c.inicio,c.fim,c.id));
+    if(alt){usadas.add(alt.id);trocas.push(`${eqById(i.eqId).nome} → ${alt.nome}`);novos.push({...i,eqId:alt.id})}else{faltas.push(eqById(i.eqId).nome);novos.push(i)}});
+  return {trocas,faltas,novos};
+}
+const acoesDoc=c=>`<button class="sm" onclick="abrirModal(docContrato(DB.contratos.find(x=>x.id==='${c.id}')))">Ver/PDF</button>`;
+function tabelaPendentes(lista){
+  if(!lista.length)return '<div class="empty">Nenhum contrato aguardando efetivação.</div>';
+  return `<table><thead><tr><th>Nº</th><th>Contratante</th><th>Período</th><th>Unidades</th><th class="num">Total</th><th>Status</th><th>Ações</th></tr></thead><tbody>${lista.sort((a,b)=>a.inicio.localeCompare(b.inicio)).map(c=>{const ch=checarUnidades(c);
+  return `<tr><td>${c.numero}<br><span class="muted">gerado ${fd(c.data)}</span></td><td>${esc(c.cliente.nome)}</td><td>${fd(c.inicio)} → ${fd(c.fim)}<br><span class="muted">${c.dias} dias</span></td>
+  <td class="muted">${c.itens.map(i=>esc(eqById(i.eqId)?.nome)).join('<br>')}${ch.faltas.length?`<div class="warn">⚠ Já efetivado(s) para outro contrato, sem unidade livre: ${ch.faltas.map(esc).join(', ')}</div>`:ch.trocas.length?`<div class="warn">Será realocado ao efetivar: ${ch.trocas.map(esc).join(', ')}</div>`:''}</td>
+  <td class="num">${brl(c.total)}</td><td>${tagStatus(c.status)}</td>
+  <td><div class="row">${acoesDoc(c)}<button class="sm sec" onclick="enviar('cont','${c.id}','email')">✉ E-mail</button><button class="sm sec" onclick="enviar('cont','${c.id}','wa')">WhatsApp</button></div>
+  <div class="row" style="margin-top:4px"><button class="sm ok" onclick="abrirEfetivar('${c.id}')">✅ Efetivar</button><button class="sm sec" onclick="contEdit=DB.contratos.find(x=>x.id==='${c.id}');contSub='gerar';render();scrollTo(0,0)">Editar</button><button class="sm danger" onclick="excluir('contratos','${c.id}')">✕</button></div></td></tr>`}).join('')}</tbody></table>`;
+}
+function tabelaArquivo(lista){
+  if(!lista.length)return '<div class="empty">Nenhum contrato efetivado.</div>';
+  return `<table><thead><tr><th>Nº</th><th>Contratante</th><th>Período</th><th>Unidades</th><th class="num">Total</th><th>Status</th><th>Contrato assinado</th><th>Ações</th></tr></thead><tbody>${lista.sort((a,b)=>b.inicio.localeCompare(a.inicio)).map(c=>`<tr><td>${c.numero}</td><td>${c.clienteId?linkCli(c.clienteId):esc(c.cliente.nome)}</td><td>${fd(c.inicio)} → ${fd(c.fim)}<br><span class="muted">${c.dias} dias</span></td>
+  <td class="muted">${c.itens.map(i=>esc(eqById(i.eqId)?.nome)).join('<br>')}</td><td class="num">${brl(c.total)}</td><td>${tagStatus(c.status)}${c.dataAssinatura?`<br><span class="muted">assinado ${fd(c.dataAssinatura)}</span>`:''}</td>
+  <td>${c.docId?(()=>{const d=DB.docs.find(x=>x.id===c.docId);return d?`<div style="margin-bottom:3px">📁 ${d.arq.map(a=>linkArq('cont',a)).join(' ')}</div>`:''})():''}${c.importado?'<span class="muted">importado da agenda</span>':c.arquivo?`<div class="row"><button class="sm sec" onclick="verAssinado('${c.id}')" title="${esc(c.arquivo.nome)}">📎 Abrir</button><button class="sm sec" onclick="verAssinado('${c.id}',true)">⬇</button><button class="sm sec" onclick="anexar('${c.id}')" title="Substituir arquivo">↻</button></div><span class="muted" style="font-size:11px">${esc(c.arquivo.nome.length>28?c.arquivo.nome.slice(0,26)+'…':c.arquivo.nome)}</span>`:`<span class="warn">não anexado</span><br><button class="sm sec" onclick="anexar('${c.id}')">📎 Anexar</button>`}</td>
+  <td>${c.importado?'':`<div class="row">${acoesDoc(c)}${c.status==='Efetivado'?`<button class="sm sec" onclick="mudarStatusCont('${c.id}','Encerrado')">Encerrar</button><button class="sm danger" onclick="mudarStatusCont('${c.id}','Cancelado')">Cancelar</button>`:''}</div>`}</td></tr>`).join('')}</tbody></table>`;
+}
+function abrirEfetivar(id){
+  const c=DB.contratos.find(x=>x.id===id);const ch=checarUnidades(c);
+  abrirModal(`<div style="padding:4px 8px"><h3 style="margin-top:0">Efetivar contrato ${c.numero}</h3>
+  <table class="kv"><tr><td>Contratante</td><td><b>${esc(c.cliente.nome)}</b></td></tr><tr><td>Período</td><td>${fd(c.inicio)} a ${fd(c.fim)} (${c.dias} dias)</td></tr>
+  <tr><td>Unidades</td><td>${ch.novos.map(i=>esc(eqById(i.eqId).nome)).join(', ')}</td></tr><tr><td>Total</td><td>${brl(c.total)}</td></tr></table>
+  ${ch.faltas.length?`<p class="warn">⚠ Não é possível efetivar: ${ch.faltas.map(esc).join(', ')} já ${ch.faltas.length>1?'estão efetivadas':'está efetivada'} para outro contrato no período e não há outra unidade livre do mesmo modelo. Edite as datas ou os equipamentos.</p>`:`
+  ${ch.trocas.length?`<p class="warn">Unidade(s) realocada(s) porque a original já foi efetivada em outro contrato: ${ch.trocas.map(esc).join(', ')}. Confira se o contrato assinado cita a unidade certa.</p>`:''}
+  <form onsubmit="efetivar(event,'${c.id}')" class="grid g2" style="margin-top:12px">
+   <div style="grid-column:span 2"><label>Contrato assinado (PDF ou imagem): fica arquivado no sistema</label><input type="file" name="arq" accept=".pdf,image/*"></div>
+   <div><label>Data da assinatura</label><input type="date" name="dataAss" required value="${hoje()}"></div>
+   <div style="align-self:end"><button class="ok">✅ Efetivar contrato</button> <button type="button" class="sec" onclick="fecharModal()">Voltar</button></div>
+  </form>
+  <p class="muted">Ao efetivar: as unidades são bloqueadas no Controle de Disponibilidade de ${fd(c.inicio)} a ${fd(c.fim)} e ${c.dias>31?`${Math.ceil(c.dias/30)} parcelas são lançadas`:'a cobrança é lançada'} no Controle Financeiro.</p>`}</div>`,true);
+}
+async function efetivar(ev,id){
+  ev.preventDefault();const f=ev.target;const c=DB.contratos.find(x=>x.id===id);
+  const ch=checarUnidades(c);if(ch.faltas.length)return alert('Unidade(s) indisponível(is): '+ch.faltas.join(', '));
+  const file=f.arq.files[0];
+  if(!file&&!confirm('Efetivar sem anexar o contrato assinado?\nVocê poderá anexar depois em “Contratos efetivados”.'))return;
+  if(file){try{await ARQ.put(c.id,{nome:file.name,tipo:file.type,blob:file});c.arquivo={nome:file.name,tam:file.size,data:hoje()}}catch(e){return alert('Não foi possível arquivar o arquivo: '+e)}}
+  c.itens=ch.novos;c.status='Efetivado';c.dataAssinatura=f.dataAss.value;gerarCobrancas(c);save();fecharModal();contSub='efetivar';render();
+  alert(`Contrato ${c.numero} efetivado.\nUnidades bloqueadas na agenda e cobrança lançada no Controle Financeiro.`);
+}
+function anexar(id){const i=document.createElement('input');i.type='file';i.accept='.pdf,image/*';
+  i.onchange=async()=>{const file=i.files[0];if(!file)return;const c=DB.contratos.find(x=>x.id===id);
+    try{await ARQ.put(id,{nome:file.name,tipo:file.type,blob:file});c.arquivo={nome:file.name,tam:file.size,data:hoje()};save();render()}catch(e){alert('Não foi possível arquivar: '+e)}};i.click()}
+async function verAssinado(id,baixar){
+  const a=await ARQ.get(id).catch(()=>null);
+  if(!a)return alert('O arquivo não está neste navegador. Restaure um backup que o contenha ou anexe novamente.');
+  const url=URL.createObjectURL(a.blob);
+  if(baixar){const l=document.createElement('a');l.href=url;l.download=a.nome;l.click()}else window.open(url,'_blank');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function mudarStatusCont(id,s){
+  const c=DB.contratos.find(x=>x.id===id);
+  if(s==='Cancelado'&&!confirm(`Cancelar ${c.numero}? As unidades são liberadas na agenda e as cobranças em aberto são removidas.`))return;
+  if(s==='Encerrado'&&!confirm(`Encerrar ${c.numero}${c.fim>hoje()?' hoje (devolução antecipada)':''}?`))return;
+  c.status=s;
+  if(s==='Cancelado')DB.lancamentos=DB.lancamentos.filter(l=>!(l.contratoId===id&&!l.pago));
+  if(s==='Encerrado'&&c.fim>hoje()){c.fim=hoje();c.dias=diasEntre(c.inicio,c.fim)}
+  save();render();
+}
+/* ---------- arquivo dos contratos assinados (IndexedDB do navegador) ---------- */
+const ARQ={_db:null,
+  db(){return this._db||(this._db=new Promise((res,rej)=>{const r=indexedDB.open('ocularrent_arquivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('arq');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async tx(modo,fn){const d=await this.db();return new Promise((res,rej)=>{const t=d.transaction('arq',modo);const r=fn(t.objectStore('arq'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+  put(k,v){return this.tx('readwrite',s=>s.put(v,k))},get(k){return this.tx('readonly',s=>s.get(k))},
+  del(k){return this.tx('readwrite',s=>s.delete(k)).catch(()=>{})},limpar(){return this.tx('readwrite',s=>s.clear()).catch(()=>{})},
+  async todos(){const d=await this.db();return new Promise((res,rej)=>{const out={};const t=d.transaction('arq','readonly');const r=t.objectStore('arq').openCursor();r.onsuccess=()=>{const cur=r.result;if(cur){out[cur.key]=cur.value;cur.continue()}};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
+};
+function gerarCobrancas(c){
+  DB.lancamentos=DB.lancamentos.filter(l=>!(l.contratoId===c.id&&!l.pago));
+  const pagas=new Set(DB.lancamentos.filter(l=>l.contratoId===c.id).map(l=>l.parcela));
+  const n=c.dias>31?Math.ceil(c.dias/30):1;
+  for(let k=0;k<n;k++){
+    if(pagas.has(k+1))continue;
+    const dk=n===1?c.dias:Math.min(30,c.dias-30*k);
+    const v=n===1?c.total:Math.round(c.total*dk/c.dias*100)/100;
+    DB.lancamentos.push({id:uid(),tipo:'Receita',categoria:'Locação',contratoId:c.id,parcela:k+1,descricao:`${c.numero} · ${c.cliente.nome}${n>1?` · parcela ${k+1}/${n}`:''}`,valor:v,venc:addD(c.inicio,30*k),pago:false,dataPag:''});
+  }
+}
+function docContrato(c){
+  const C=DB.config,cl=c.cliente,pj=cl.tipo==='PJ';const n=c.dias>31?Math.ceil(c.dias/30):1;
+  let k=0;const li=t=>`<li value="${++k}">${t}</li>`;
+  const temRep=c.itens.some(i=>+modDe(i.eqId).reposicao>0);
+  return `<div class="doc">
+  <div class="ttl"><b>CONTRATO DE LOCAÇÃO DE BEM MÓVEL</b><div style="font-size:12px;font-family:Calibri,sans-serif;color:var(--grey)">Nº ${c.numero}</div></div>
+  <div class="box"><div class="bt">LOCADORA</div><b>${esc(C.razao)}</b><br>CNPJ: ${esc(C.cnpj)}<br>${esc(C.endereco)}<br>E-mail: ${esc(C.email)}${C.telefone?' · Telefone: '+esc(C.telefone):''}<br>Representante legal: ${esc(C.rep)} – CPF: ${esc(C.repCpf)}</div>
+  <div class="box"><div class="bt">LOCATÁRIO(A)</div><b>${esc(cl.nome)}</b><br>${pj?'CNPJ':'CPF'}: ${esc(cl.doc)}${pj&&cl.rep?'<br>Representante legal: '+esc(cl.rep):''}<br>Endereço: ${esc(cl.endereco)}${cl.cep?' – CEP '+esc(cl.cep):''}${cl.cidade?' – '+esc(cl.cidade):''}${cl.telefone?'<br>Telefone: '+esc(cl.telefone):''}${cl.email?' · E-mail: '+esc(cl.email):''}</div>
+  <p>As Partes acima qualificadas têm entre si, justo e acertado, o presente Contrato de Locação de Bem Móvel (“Contrato”), regido pelos artigos 565 e seguintes do Código Civil, que mutuamente aceitam e se obrigam a cumprir de acordo com as seguintes cláusulas e condições:</p>
+  <h4>Do objeto</h4><ol>
+  ${li(`O presente Contrato tem por objeto a cessão temporária, pela LOCADORA ao(à) LOCATÁRIO(A), do direito de uso e gozo dos bens móveis discriminados abaixo (“Equipamentos”), entregues revisados, em perfeito estado de funcionamento e conservação:`)}</ol>
+  <table><tr><th>Equipamento</th><th>Identificação</th>${temRep?'<th style="text-align:right">Valor de reposição</th>':''}<th style="text-align:right">Valor da locação (período)</th></tr>
+  ${c.itens.map(i=>{const e=eqById(i.eqId),m=modDe(i.eqId);return `<tr><td>01 (um) ${esc(m.nome)}</td><td>${esc(e.nome)}</td>${temRep?`<td style="text-align:right">${+m.reposicao?brl(m.reposicao):'—'}</td>`:''}<td style="text-align:right">${brl(i.valor)}</td></tr>`}).join('')}
+  ${c.descValor?`<tr><td colspan="${temRep?3:2}" style="text-align:right">Desconto concedido</td><td style="text-align:right">− ${brl(c.descValor)}</td></tr>`:''}
+  <tr><th colspan="${temRep?3:2}" style="text-align:right">TOTAL</th><th style="text-align:right">${brl(c.total)}</th></tr></table>
+  <table class="kv" style="margin-top:10px"><tr><td>Período de locação</td><td>${fdl(c.inicio)} a ${fdl(c.fim)} — ${dd(c.dias)} dia${c.dias>1?'s':''}</td></tr>
+  <tr><td>Retirada dos Equipamentos</td><td>${fdl(c.inicio)}, pelo(a) LOCATÁRIO(A), em ${esc(C.localRetirada)}</td></tr>
+  <tr><td>Devolução dos Equipamentos</td><td>${fdl(c.fim)}, até as 18h, pelo(a) LOCATÁRIO(A), no mesmo local da retirada</td></tr>
+  <tr><td>Local de utilização</td><td>${esc(cl.localUso||((cl.endereco||'')+(cl.cidade?' – '+cl.cidade:'')))}</td></tr></table>
+  <ol start="${k+1}">
+  ${li(`No ato da retirada e da devolução, as Partes firmarão Termo de Entrega e Vistoria, registrando os acessórios e o estado de conservação de cada Equipamento. Não havendo ressalva no ato da retirada, presume-se que os Equipamentos foram recebidos completos e em perfeitas condições.`)}
+  </ol>
+  <h4>Do uso, da conservação e da responsabilidade</h4><ol start="${k+1}">
+  ${li(`O(A) LOCATÁRIO(A) obriga-se a utilizar os Equipamentos exclusivamente no local de utilização indicado na Cláusula 1, por profissional habilitado, conforme o manual do fabricante e as orientações da LOCADORA, zelando por sua guarda e conservação como se seus fossem.`)}
+  ${li(`A manutenção preventiva e os reparos decorrentes do desgaste natural de uso são de responsabilidade da LOCADORA. Os danos decorrentes de mau uso, queda, transporte ou acondicionamento inadequado, negligência ou intervenção de terceiros não autorizados serão suportados pelo(a) LOCATÁRIO(A), que arcará com o custo integral do reparo ou, sendo este inviável, com o valor de reposição do Equipamento${temRep?' indicado na Cláusula 1':', apurado por orçamento de mercado de equipamento equivalente'}.`)}
+  ${li(`Constatado qualquer defeito, o(a) LOCATÁRIO(A) deverá comunicá-lo à LOCADORA em até 24 (vinte e quatro) horas, sendo vedada qualquer intervenção técnica por terceiros. Não decorrendo o defeito de mau uso, a LOCADORA providenciará o reparo ou a substituição do Equipamento, e o período de indisponibilidade superior a 48 (quarenta e oito) horas será acrescido ao prazo de locação, sem custo adicional.`)}
+  ${li(`É vedado ao(à) LOCATÁRIO(A) sublocar, ceder, emprestar ou transferir a terceiros, a qualquer título, os Equipamentos, bem como removê-los do local de utilização sem autorização prévia e por escrito da LOCADORA.`)}
+  ${li(`Desde a retirada até a efetiva devolução, o(a) LOCATÁRIO(A) responde, na qualidade de depositário(a), pela perda, furto, roubo ou destruição dos Equipamentos, independentemente de culpa ou de contratação de seguro, devendo, nesses casos, apresentar boletim de ocorrência em até 48 (quarenta e oito) horas e indenizar a LOCADORA pelo valor de reposição. Responde, ainda, perante terceiros, por danos decorrentes do uso dos Equipamentos.`)}
+  </ol>
+  <h4>Do preço e do pagamento</h4><ol start="${k+1}">
+  ${li(`O valor total da locação corresponde a <b>${reais(c.total)}</b>, a ser pago ${n===1?'<b>antecipadamente, até a data de retirada</b>':`em <b>${dd(n)} parcelas antecipadas</b>, a primeira até a data de retirada e as demais a cada 30 (trinta) dias, proporcionais ao período coberto`}, via PIX, chave ${esc(C.pix)}. A retirada dos Equipamentos fica condicionada à confirmação do pagamento${n>1?' da primeira parcela':''}.`)}
+  ${li(`O atraso no pagamento sujeitará o(a) LOCATÁRIO(A) à multa de 2% (dois por cento) sobre o valor devido, acrescido de juros de 1% (um por cento) ao mês, facultado à LOCADORA, após 5 (cinco) dias de atraso, suspender a locação e retirar os Equipamentos.`)}
+  </ol>
+  <h4>Do prazo, da renovação e da devolução</h4><ol start="${k+1}">
+  ${li(`Este Contrato vigora pelo período de locação descrito na Cláusula 1, podendo ser renovado somente mediante confirmação por escrito da LOCADORA, sujeita à disponibilidade, e pagamento antecipado do novo período, conforme a tabela vigente, com antecedência mínima de ${dd(+C.renovAntecedencia)} dias do término.`)}
+  ${li(`Ao final do prazo, independentemente de notificação, o(a) LOCATÁRIO(A) restituirá os Equipamentos completos, com todos os acessórios, limpos e no mesmo estado em que os recebeu, ressalvado o desgaste natural decorrente do uso regular.`)}
+  ${li(`A não devolução dos Equipamentos no prazo acordado, ou quando requisitada nos termos da Cláusula de rescisão, sujeitará o(a) LOCATÁRIO(A) ao pagamento do aluguel proporcional aos dias excedentes, acrescido de multa de <b>${reais(+C.multaDiaria)} por dia de atraso</b>, limitada ao valor de reposição dos Equipamentos, sem prejuízo das medidas judiciais para sua recuperação.`)}
+  </ol>
+  <h4>Da rescisão</h4><ol start="${k+1}">
+  ${li(`Qualquer das Partes poderá rescindir este Contrato imotivadamente mediante notificação por escrito. Se a notificação ocorrer com antecedência mínima de ${dd(+C.cancelDias)} dias da data de retirada, não haverá multa e os valores pagos serão integralmente restituídos. Se ocorrer com antecedência inferior ou após o início da locação, a Parte que solicitou a rescisão pagará multa de ${C.cancelMulta}% (${extenso(+C.cancelMulta).replace(/ reais?$/,'')} por cento) do valor total do Contrato, admitida a compensação com valores já pagos.`)}
+  ${li(`Em caso de descumprimento de qualquer cláusula deste Contrato, a Parte infratora será notificada para saná-lo no prazo de ${dd(+C.prazoSanar)} dias úteis. Não sanada a infração, o Contrato poderá ser rescindido, aplicando-se à Parte infratora multa de ${C.infracaoMulta}% (${extenso(+C.infracaoMulta).replace(/ reais?$/,'')} por cento) do valor total do Contrato, sem prejuízo de indenização por perdas e danos. Esta multa não é cumulativa com a da cláusula anterior.`)}
+  ${li(`Este Contrato será rescindido de pleno direito, independentemente de interpelação judicial ou extrajudicial, caso os Equipamentos sejam apreendidos por qualquer razão, ou caso seja requerida ou decretada a recuperação judicial ou extrajudicial, a falência ou a insolvência do(a) LOCATÁRIO(A), hipóteses em que a LOCADORA poderá retirar imediatamente os Equipamentos.`)}
+  </ol>
+  <h4>Disposições gerais</h4><ol start="${k+1}">
+  ${li(`Este Contrato somente poderá ser modificado mediante aditivo escrito, firmado por ambas as Partes.`)}
+  ${li(`As comunicações entre as Partes serão válidas quando realizadas por escrito, inclusive por e-mail ou aplicativo de mensagens, nos contatos indicados neste instrumento. Qualquer alteração de dados cadastrais deverá ser comunicada por escrito à outra Parte.`)}
+  ${li(`A eventual omissão, renúncia ou tolerância de qualquer das Partes quanto aos termos deste Contrato, incluindo, mas não se limitando, ao exercício de direitos, avisos e notificações, valerá tão somente de forma isolada e não será entendida como renúncia, revogação, alteração ou novação das obrigações aqui assumidas.`)}
+  ${li(`Os dados pessoais informados serão tratados exclusivamente para a execução deste Contrato e o cumprimento de obrigações legais, nos termos da Lei nº 13.709/2018 (LGPD).`)}
+  ${li(`As Partes reconhecem a validade da assinatura deste Contrato por meio eletrônico ou digital, nos termos da MP nº 2.200-2/2001 e da Lei nº 14.063/2020.`)}
+  ${c.obs?li(esc(c.obs)):''}
+  ${li(`Elegem as Partes o foro da Comarca de ${esc(C.foro)} para dirimir quaisquer dúvidas ou controvérsias oriundas deste instrumento, com renúncia a qualquer outro, por mais privilegiado que seja.`)}
+  </ol>
+  <p>E, por estarem de comum acordo, as Partes assinam o presente Contrato, na presença de 02 (duas) testemunhas, para que produza todos os efeitos de direito.</p>
+  <p style="margin-top:18px"><b>${esc(C.cidade)}, ${fdl(c.data)}.</b></p>
+  <div class="sig"><div>_______________________________<br><b>${esc(C.razao)}</b><br>${esc(C.rep)}<br>CNPJ: ${esc(C.cnpj)}</div><div>_______________________________<br><b>${esc(cl.nome)}</b><br>${pj&&cl.rep?esc(cl.rep)+'<br>':''}${pj?'CNPJ':'CPF'}: ${esc(cl.doc)}</div></div>
+  <div class="sig" style="margin-top:40px"><div>_______________________________<br>Testemunha 1<br>Nome:<br>CPF:</div><div>_______________________________<br>Testemunha 2<br>Nome:<br>CPF:</div></div>
+  </div>`;
+}
+
+/* ================= ENVIO ================= */
+function enviar(tipo,id,canal){
+  const o=(tipo==='prop'?DB.propostas:DB.contratos).find(x=>x.id===id);
+  const nome=tipo==='prop'?'Proposta Comercial':'Contrato de Locação';
+  const msg=`Olá, ${o.cliente.rep||o.cliente.nome}!\n\nSegue em anexo a ${nome} nº ${o.numero} da OcularRent — período de ${fd(o.inicio)} a ${fd(o.fim)}, valor total de ${brl(o.total)}${tipo==='prop'?`, válida até ${fd(addD(o.data,o.validade))}`:''}.\n\nFico à disposição para qualquer dúvida.\n\n${DB.config.rep}\nOcularRent · ${DB.config.email}`;
+  if(canal==='email')location.href=`mailto:${encodeURIComponent(o.cliente.email||'')}?subject=${encodeURIComponent('OcularRent · '+nome+' '+o.numero)}&body=${encodeURIComponent(msg)}`;
+  else{const tel=(o.cliente.telefone||'').replace(/\D/g,'');window.open(`https://wa.me/${tel?(tel.length<=11?'55'+tel:tel):''}?text=${encodeURIComponent(msg)}`,'_blank')}
+  if(o.status==='Rascunho'){o.status=tipo==='prop'?'Enviada':'Enviado';save();render()}
+  setTimeout(()=>alert('Lembrete: anexe o PDF gerado em "Ver/PDF" → "Imprimir / Salvar PDF".'),300);
+}
+
+/* ================= FINANCEIRO ================= */
+let filtroFin={mes:hoje().slice(0,7),status:'Todos'};
+function vContas(){
+  const ls=DB.lancamentos.filter(l=>(!filtroFin.mes||l.venc.slice(0,7)===filtroFin.mes)&&(filtroFin.status==='Todos'||statusLanc(l)===filtroFin.status)).sort((a,b)=>a.venc.localeCompare(b.venc));
+  const soma=(arr,t,cond)=>arr.filter(l=>l.tipo===t&&(!cond||cond(l))).reduce((s,l)=>s+ +l.valor,0);
+  const mesAll=DB.lancamentos.filter(l=>!filtroFin.mes||l.venc.slice(0,7)===filtroFin.mes);
+  const rec=soma(mesAll,'Receita'),recP=soma(mesAll,'Receita',l=>l.pago),desp=soma(mesAll,'Despesa');
+  const atras=soma(DB.lancamentos,'Receita',l=>statusLanc(l)==='Atrasado');
+  return `<div class="grid g4" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">Receita prevista</div><div class="v">${brl(rec)}</div></div>
+   <div class="kpi" style="border-left-color:var(--ok)"><div class="l">Recebido</div><div class="v">${brl(recP)}</div></div>
+   <div class="kpi" style="border-left-color:var(--warn)"><div class="l">Despesas</div><div class="v">${brl(desp)}</div><div class="muted">Resultado: ${brl(rec-desp)}</div></div>
+   <div class="kpi" style="border-left-color:var(--bad)"><div class="l">Inadimplência total</div><div class="v">${brl(atras)}</div></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Novo lançamento</h3>
+   <form onsubmit="novoLanc(event)" class="grid g4">
+    <div><label>Tipo</label><select name="tipo"><option>Receita</option><option>Despesa</option></select></div>
+    <div><label>Categoria</label><select name="categoria">${['Locação','Transporte','Multa','Manutenção','Compra de equipamento','Impostos','Seguro','Outros'].map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div><label>Descrição</label><input name="descricao" required></div>
+    <div><label>Contrato (opcional)</label><select name="contratoId"><option value="">—</option>${DB.contratos.filter(c=>!c.importado).map(c=>`<option value="${c.id}">${c.numero} · ${esc(c.cliente.nome)}</option>`).join('')}</select></div>
+    <div><label>Valor (R$)</label><input type="number" step="0.01" name="valor" required></div>
+    <div><label>Vencimento</label><input type="date" name="venc" value="${hoje()}" required></div>
+    <div><label>Já pago?</label><select name="pago"><option value="">Não</option><option value="1">Sim</option></select></div>
+    <div style="align-self:end"><button>+ Lançar</button></div>
+   </form></div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Lançamentos</h3>
+    <label style="margin:0">Mês</label><input type="month" style="width:auto" value="${filtroFin.mes}" onchange="filtroFin.mes=this.value;render()">
+    <button class="sm sec" onclick="filtroFin.mes='';render()">Todos os meses</button>
+    <select style="width:auto" onchange="filtroFin.status=this.value;render()">${['Todos','Pendente','Atrasado','Pago'].map(s=>`<option ${s===filtroFin.status?'selected':''}>${s}</option>`).join('')}</select>
+    <button class="sm sec" onclick="csvFin()">⬇ CSV</button></div>
+  ${ls.length?`<table><thead><tr><th>Vencimento</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th class="num">Valor</th><th>Status</th><th>Pagamento</th><th></th></tr></thead><tbody>${ls.map(l=>`<tr><td>${fd(l.venc)}</td><td>${l.tipo}</td><td>${l.categoria}</td><td>${esc(l.descricao)}</td><td class="num" style="color:${l.tipo==='Despesa'?'var(--bad)':'inherit'}">${l.tipo==='Despesa'?'−':''}${brl(l.valor)}</td><td>${tagStatus(statusLanc(l))}</td>
+   <td>${l.pago?fd(l.dataPag)+(l.extratoId?' <span title="Conciliado com o extrato bancário">🏦</span>':''):`<button class="sm" onclick="baixar('${l.id}')">Dar baixa</button>`}</td><td><div class="row">${l.tipo==='Receita'&&l.contratoId?`<button class="sm sec" onclick="gerarFatura('${l.id}')" title="Gerar/ver fatura">🧾${l.faturaId?' '+(DB.faturas.find(f=>f.id===l.faturaId)?.n||''):''}</button>`:''}${l.pago?`<button class="sm sec" onclick="estornar('${l.id}')">Estornar</button>`:''}<button class="sm danger" onclick="excluir('lancamentos','${l.id}')">✕</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum lançamento no filtro.</div>'}
+  </div>`;
+}
+function novoLanc(ev){ev.preventDefault();const f=ev.target;DB.lancamentos.push({id:uid(),tipo:f.tipo.value,categoria:f.categoria.value,descricao:f.descricao.value,contratoId:f.contratoId.value,valor:+f.valor.value,venc:f.venc.value,pago:!!f.pago.value,dataPag:f.pago.value?hoje():''});save();render()}
+function baixar(id){const l=DB.lancamentos.find(x=>x.id===id);const d=prompt('Data do pagamento (AAAA-MM-DD):',hoje());if(!d)return;l.pago=true;l.dataPag=d;save();render()}
+function estornar(id){const l=DB.lancamentos.find(x=>x.id===id);if(l.extratoId){const e=DB.extrato.find(x=>x.id===l.extratoId);if(e)delete e.lancId;delete l.extratoId}l.pago=false;l.dataPag='';save();render()}
+function csvFin(){const rows=[['Vencimento','Tipo','Categoria','Descrição','Valor','Status','Data pagamento']].concat(DB.lancamentos.map(l=>[l.venc,l.tipo,l.categoria,l.descricao,String(l.valor).replace('.',','),statusLanc(l),l.dataPag]));
+  baixarArq('financeiro_ocularrent.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')}
+
+/* ================= EXTRATO BANCÁRIO ================= */
+const CLS_ENT=['RECEITA DE ALUGUEL','(+) JUROS','OUTRAS ENTRADAS'];
+const CLS_DESP=['FRETE','IMPOSTOS','TAXA MUNICIPAL','CONTABILIDADE','MANUTENÇÃO DE EQUIPAMENTO','MATERIAL OPERACIONAL','DESPESAS ADMINISTRATIVAS'];
+const CLS_NOP=['INVESTIMENTO','DISTRIBUIÇÃO SÓCIOS','REPASSE','TESTE'];
+const CLASSES=[...CLS_ENT,...CLS_DESP,...CLS_NOP,'A CLASSIFICAR'];
+const fixMoji=s=>{s=String(s||'');if(/[ÃÂ][\u0080-\u00ff]/.test(s)){try{return decodeURIComponent(escape(s))}catch(e){}}return s};
+const normId=s=>fixMoji(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const chaveExt=e=>e.data+'|'+(+e.valor).toFixed(2)+'|'+normId(e.ident);
+function seedExtrato(){return EXTRATO.map((x,i)=>({id:uid(),ord:i,data:x[0],ident:x[1],valor:x[2],cls:x[3],obs:x[4],origem:'Planilha Extrato Bancário'}))}
+function extratoOrdenado(){return [...DB.extrato].sort((a,b)=>a.data.localeCompare(b.data)||a.ord-b.ord)}
+function saldos(){const m={};let s=0;extratoOrdenado().forEach(e=>{s=Math.round((s+ +e.valor)*100)/100;m[e.id]=s});return m}
+// classificação sugerida: mesma identificação já classificada antes, ou palavras-chave
+function sugerirCls(e){
+  const n=normId(e.ident),cont={};
+  DB.extrato.forEach(x=>{if(x!==e&&x.cls&&x.cls!=='A CLASSIFICAR'&&normId(x.ident)===n&&Math.sign(x.valor)===Math.sign(e.valor))cont[x.cls]=(cont[x.cls]||0)+1});
+  const best=Object.entries(cont).sort((a,b)=>b[1]-a[1])[0];if(best)return best[0];
+  const t=n;if(/SIMPLESNACIONAL|DARF|RECEITAFEDERAL/.test(t))return 'IMPOSTOS';if(/PREFMUN|PREFEITURA/.test(t))return 'TAXA MUNICIPAL';
+  if(/CONTABIL/.test(t))return 'CONTABILIDADE';if(/JUROS|RENDIMENTO/.test(t))return e.valor>0?'(+) JUROS':'A CLASSIFICAR';
+  if(/TARIFA|PACOTE|IOF/.test(t))return 'DESPESAS ADMINISTRATIVAS';
+  return 'A CLASSIFICAR';
+}
+// lançamentos em aberto que batem com a linha do extrato (mesmo valor, data até 20 dias da previsão)
+function candidatos(e){
+  if(e.lancId)return [];const tipo=e.valor>0?'Receita':'Despesa';
+  const tok=normId(e.ident);
+  return DB.lancamentos.filter(l=>!l.pago&&l.tipo===tipo&&Math.abs(Math.abs(e.valor)-(+l.valor))<0.01&&Math.abs(diasEntre(l.venc,e.data)-1)<=20)
+    .map(l=>{const c=DB.contratos.find(x=>x.id===l.contratoId);const nome=normId(c?.cliente?.nome||l.descricao);
+      const pal=String(c?.cliente?.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/\s+/).filter(w=>w.length>3);
+      return {l,score:pal.filter(w=>tok.includes(w)).length*10-Math.abs(diasEntre(l.venc,e.data)-1)}}).sort((a,b)=>b.score-a.score).map(x=>x.l);
+}
+function conciliar(eid,lid){const e=DB.extrato.find(x=>x.id===eid),l=DB.lancamentos.find(x=>x.id===lid);if(!e||!l)return;
+  l.pago=true;l.dataPag=e.data;l.extratoId=e.id;e.lancId=l.id;if(l.faturaId&&!e.faturaId)e.faturaId=l.faturaId;{const c=DB.contratos.find(x=>x.id===l.contratoId);if(c&&c.clienteId&&!e.clienteId)e.clienteId=c.clienteId}if(e.cls==='A CLASSIFICAR')e.cls=l.tipo==='Receita'?'RECEITA DE ALUGUEL':sugerirCls(e);save();render()}
+function desconciliar(eid){const e=DB.extrato.find(x=>x.id===eid);const l=DB.lancamentos.find(x=>x.id===e.lancId);if(l){l.pago=false;l.dataPag='';delete l.extratoId}delete e.lancId;save();render()}
+function conciliarAuto(silencioso){let n=0;const usados=new Set();
+  DB.extrato.filter(e=>!e.lancId).forEach(e=>{const c=candidatos(e).filter(l=>!usados.has(l.id));if(c.length){usados.add(c[0].id);const l=c[0];l.pago=true;l.dataPag=e.data;l.extratoId=e.id;e.lancId=l.id;if(l.faturaId&&!e.faturaId)e.faturaId=l.faturaId;{const c=DB.contratos.find(x=>x.id===l.contratoId);if(c&&c.clienteId&&!e.clienteId)e.clienteId=c.clienteId}if(e.cls==='A CLASSIFICAR'&&l.tipo==='Receita')e.cls='RECEITA DE ALUGUEL';n++}});
+  save();if(!silencioso){render();alert(n?`${n} lançamento(s) conciliado(s) e baixado(s) com a data do extrato.`:'Nenhum lançamento em aberto bate com o extrato (mesmo valor, até 20 dias da data prevista).')}return n}
+const descLanc=l=>`${esc(l.descricao)} · ${brl(l.valor)} · venc. ${fd(l.venc)}`;
+
+/* ---------- importação: .xlsx (layout da planilha), .ofx (padrão dos bancos) e .csv ---------- */
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let p=buf.byteLength-22;while(p>=0&&dv.getUint32(p,true)!==0x06054b50)p--;if(p<0)throw 'arquivo .xlsx inválido';
+  const n=dv.getUint16(p+10,true);let q=dv.getUint32(p+16,true);const files={};
+  for(let i=0;i<n;i++){const met=dv.getUint16(q+10,true),cs=dv.getUint32(q+20,true),nl=dv.getUint16(q+28,true),xl=dv.getUint16(q+30,true),cl=dv.getUint16(q+32,true),off=dv.getUint32(q+42,true);
+    const nome=new TextDecoder().decode(u8.slice(q+46,q+46+nl));files[nome]={met,cs,off};q+=46+nl+xl+cl}
+  return async nome=>{const f=files[nome];if(!f)return null;const ln=dv.getUint16(f.off+26,true),lx=dv.getUint16(f.off+28,true);const raw=u8.slice(f.off+30+ln+lx,f.off+30+ln+lx+f.cs);
+    if(f.met===0)return new TextDecoder().decode(raw);
+    const s=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(s).text()};
+}
+async function lerXlsx(buf){
+  const get=await unzip(buf);const P=x=>new DOMParser().parseFromString(x,'application/xml');
+  const ssx=await get('xl/sharedStrings.xml');const ss=ssx?[...P(ssx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const wb=P(await get('xl/workbook.xml')),rels=P(await get('xl/_rels/workbook.xml.rels'));
+  const sheets=[...wb.getElementsByTagName('sheet')];const sh=sheets.find(s=>/EXTRATO/i.test(s.getAttribute('name')))||sheets[0];
+  const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  const alvo=[...rels.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid).getAttribute('Target').replace(/^\/?(xl\/)?/,'');
+  const doc=P(await get('xl/'+alvo));
+  return [...doc.getElementsByTagName('row')].map(r=>{const lin=[];[...r.getElementsByTagName('c')].forEach(c=>{const col=c.getAttribute('r').replace(/\d+/g,'');let i=0;for(const ch of col)i=i*26+ch.charCodeAt(0)-64;
+    const v=c.getElementsByTagName('v')[0]?.textContent??[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');lin[i-1]=c.getAttribute('t')==='s'?ss[+v]:v});return lin});
+}
+function numBR(v){if(typeof v==='number')return v;let s=String(v||'').replace(/R\$|\s/g,'');if(!s)return NaN;
+  const neg=/^\(.*\)$/.test(s)||/D$/i.test(s);s=s.replace(/[()CD]/gi,'');
+  if(s.includes(',')&&s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
+  const n=parseFloat(s);return neg?-Math.abs(n):n}
+function dataBR(v){const s=String(v||'').trim();if(/^\d{5}(\.\d+)?$/.test(s))return addD('1899-12-30',Math.floor(+s));
+  let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)return `${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m=s.match(/^(\d{4})-?(\d{2})-?(\d{2})/);return m?`${m[1]}-${m[2]}-${m[3]}`:''}
+// tabela genérica (xlsx/csv): acha a linha de cabeçalho e as colunas pelo nome
+function linhasTabela(rows){
+  const nz=s=>normId(s);const hi=rows.findIndex(r=>r&&r.some(c=>nz(c)==='DATA')&&r.some(c=>/^VALOR/.test(nz(c))));if(hi<0)throw 'não encontrei as colunas "Data" e "Valor"';
+  const h=rows[hi].map(nz);const col=(...ks)=>h.findIndex(x=>ks.some(k=>x===k||x.startsWith(k)));
+  const cD=col('DATA'),cI=col('IDENTIFICACAO','DESCRICAO','HISTORICO','LANCAMENTO','NOME'),cV=col('VALOR'),cC=col('CLASSIFICACAO','CATEGORIA'),cO=col('OBSERVACAO','OBS','DETALHE','COMPLEMENTO');
+  return rows.slice(hi+1).map(r=>r&&({data:dataBR(r[cD]),ident:fixMoji(r[cI]??'').trim(),valor:Math.round(numBR(r[cV])*100)/100,cls:cC>=0?String(r[cC]||'').trim().toUpperCase():'',obs:cO>=0?String(r[cO]||'').trim():''}))
+    .filter(e=>e&&e.data&&isFinite(e.valor)&&e.valor!==0&&!/^SALDO/i.test(e.ident));
+}
+function lerOFX(txt){return [...txt.matchAll(/<STMTTRN>([\s\S]*?)(<\/STMTTRN>|(?=<STMTTRN>)|<\/BANKTRANLIST>)/gi)].map(m=>{const t=m[1];const g=k=>(t.match(new RegExp('<'+k+'>([^<\\r\\n]*)','i'))||[])[1]?.trim()||'';
+  return {data:dataBR(g('DTPOSTED')),valor:Math.round(numBR(g('TRNAMT').replace(',','.'))*100)/100,ident:fixMoji(g('NAME')||g('MEMO')),obs:g('NAME')&&g('MEMO')&&g('MEMO')!==g('NAME')?g('MEMO'):'',cls:'',fitid:g('FITID')}}).filter(e=>e.data&&isFinite(e.valor))}
+function lerCSV(txt){const sep=(txt.split('\n')[0].match(/;/g)||[]).length>=(txt.split('\n')[0].match(/,/g)||[]).length?';':',';
+  return txt.split(/\r?\n/).map(l=>{const out=[];let cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===sep&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out})}
+async function importarExtrato(inp){
+  const file=inp.files[0];inp.value='';if(!file)return;
+  let novos;try{
+    if(/\.xlsx$/i.test(file.name))novos=linhasTabela(await lerXlsx(await file.arrayBuffer()));
+    else{const buf=await file.arrayBuffer();let txt=new TextDecoder('utf-8').decode(buf);if(txt.includes('\ufffd'))txt=new TextDecoder('windows-1252').decode(buf);
+      novos=/<OFX>|OFXHEADER/i.test(txt)?lerOFX(txt):linhasTabela(lerCSV(txt))}
+  }catch(e){return alert('Não consegui ler o arquivo: '+e)}
+  if(!novos.length)return alert('Nenhum lançamento encontrado no arquivo.');
+  // evita duplicar: compara quantas vezes cada (data, valor, identificação) já existe
+  const exist={};DB.extrato.forEach(e=>{const k=e.fitid||chaveExt(e);exist[k]=(exist[k]||0)+1});
+  const vistos={},add=[];novos.forEach(e=>{const k=e.fitid||chaveExt(e);vistos[k]=(vistos[k]||0)+1;if(vistos[k]>(exist[k]||0))add.push(e)});
+  if(!add.length)return alert(`Todos os ${novos.length} lançamentos do arquivo já estão no extrato.`);
+  const dt=add.map(e=>e.data).sort();
+  if(!confirm(`${file.name}\n\n${add.length} lançamento(s) novo(s) de ${fd(dt[0])} a ${fd(dt.at(-1))}\n${novos.length-add.length} já existente(s), ignorado(s)\nEntradas: ${brl(add.filter(e=>e.valor>0).reduce((s,e)=>s+e.valor,0))} · Saídas: ${brl(add.filter(e=>e.valor<0).reduce((s,e)=>s+e.valor,0))}\n\nImportar?`))return;
+  let ord=Math.max(0,...DB.extrato.map(e=>e.ord))+1;
+  add.forEach(e=>{const x={id:uid(),ord:ord++,data:e.data,ident:e.ident,valor:e.valor,cls:CLASSES.includes(e.cls)?e.cls:'',obs:e.obs,origem:file.name};if(e.fitid)x.fitid=e.fitid;DB.extrato.push(x);if(!x.cls)x.cls=sugerirCls(x)});
+  const n=conciliarAuto(true),nf=vincularExtratoAuto();save();extFiltro={mes:'',cls:'Todas',q:'',so:''};render();
+  alert(`${add.length} lançamento(s) importado(s).\n${add.filter(e=>!e.cls).length?'Classificação sugerida pelo histórico; confira os marcados "A CLASSIFICAR".\n':''}${n} recebimento(s)/pagamento(s) conciliado(s) automaticamente com o Controle Financeiro.\n${nf} recebimento(s) vinculado(s) a faturas.`);
+}
+
+/* ---------- telas ---------- */
+let finSub='contas',extFiltro={mes:'',cls:'Todas',q:'',so:''},resAno='';
+function vFinanceiro(){
+  const nPend=DB.extrato.filter(e=>!e.lancId&&candidatos(e).length).length,nCls=DB.extrato.filter(e=>e.cls==='A CLASSIFICAR').length;
+  const nFatAb=DB.faturas.filter(f=>alertaPend('f:'+f.id)).length;
+  const sub=`<div class="subtabs"><button class="${finSub==='contas'?'on':''}" onclick="finSub='contas';render()">📋 Contas a receber / pagar</button><button class="${finSub==='extrato'?'on':''}" onclick="finSub='extrato';render()">🏦 Extrato bancário${nPend+nCls?` <span class="badge">${nPend+nCls}</span>`:''}</button><button class="${finSub==='faturas'?'on':''}" onclick="finSub='faturas';render()">🧾 Faturas${nFatAb?` <span class="badge">${nFatAb}</span>`:''}</button><button class="${finSub==='resultado'?'on':''}" onclick="finSub='resultado';render()">📊 Resultado mensal</button></div>`;
+  return `<h2>Controle Financeiro</h2>${sub}${finSub==='extrato'?vExtrato():finSub==='resultado'?vResultado():finSub==='faturas'?vFaturas():vContas()}`;
+}
+function vExtrato(){
+  const sal=saldos(),ord=extratoOrdenado(),ult=ord.at(-1);const F=extFiltro;
+  const lista=ord.filter(e=>(!F.mes||e.data.slice(0,7)===F.mes)&&(F.cls==='Todas'||e.cls===F.cls)&&(!F.q||normId(e.ident+' '+e.obs).includes(normId(F.q)))
+    &&(!F.so||(F.so==='cls'?e.cls==='A CLASSIFICAR':F.so==='conc'?!e.lancId&&candidatos(e).length:F.so==='alerta'?alertaPend('e:'+e.id):true))).reverse();
+  const ent=lista.filter(e=>e.valor>0).reduce((s,e)=>s+e.valor,0),sai=lista.filter(e=>e.valor<0).reduce((s,e)=>s+e.valor,0);
+  const nCand=DB.extrato.filter(e=>!e.lancId&&candidatos(e).length).length;
+  return `<div class="grid g4" style="margin-bottom:18px">
+   <div class="kpi"><div class="l">Saldo em conta</div><div class="v">${brl(ult?sal[ult.id]:0)}</div><div class="muted">extrato até ${ult?fd(ult.data):'—'}</div></div>
+   <div class="kpi" style="border-left-color:var(--ok)"><div class="l">Entradas ${F.mes?'no mês':'no filtro'}</div><div class="v">${brl(ent)}</div></div>
+   <div class="kpi" style="border-left-color:var(--bad)"><div class="l">Saídas ${F.mes?'no mês':'no filtro'}</div><div class="v">${brl(-sai)}</div><div class="muted">Variação: ${brl(ent+sai)}</div></div>
+   <div class="kpi" style="border-left-color:var(--warn)"><div class="l">Pendências</div><div class="v">${DB.extrato.filter(e=>e.cls==='A CLASSIFICAR').length}</div><div class="muted">a classificar · ${nCand} a conciliar</div></div>
+  </div>
+  <div class="card"><div class="row"><h3 style="margin:0;flex:1">Importar extrato</h3>
+   <label class="btnlike">⬆ Importar arquivo do banco<input type="file" accept=".xlsx,.ofx,.csv,.txt" style="display:none" onchange="importarExtrato(this)"></label>
+   <button class="sec" onclick="conciliarAuto()">🔗 Conciliar automaticamente${nCand?` (${nCand})`:''}</button></div>
+   <p class="muted" style="margin-bottom:0">Aceita <b>OFX</b> (exportação padrão do internet banking), <b>CSV</b> ou a própria planilha <b>Extrato Bancário (.xlsx)</b>, com as colunas Data, Identificação, Valor e, se houver, Classificação e Observação. Linhas que já existem são ignoradas, a classificação é sugerida pelo histórico de cada identificação, e os recebimentos que batem com cobranças em aberto (mesmo valor, até 20 dias da data prevista) são baixados no Controle Financeiro.</p></div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Movimentações <span class="muted">(${lista.length})</span></h3>
+   <input type="month" style="width:auto" value="${F.mes}" onchange="extFiltro.mes=this.value;render()"><button class="sm sec" onclick="extFiltro.mes='';render()">Todos os meses</button>
+   <select style="width:auto" onchange="extFiltro.cls=this.value;render()">${['Todas',...CLASSES].map(c=>`<option ${c===F.cls?'selected':''}>${c}</option>`).join('')}</select>
+   <select style="width:auto" onchange="extFiltro.so=this.value;render()">${[['','Tudo'],['cls','Só a classificar'],['conc','Só a conciliar'],['alerta','⚠ Com alerta']].map(o=>`<option value="${o[0]}" ${o[0]===F.so?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <input style="width:160px" placeholder="Buscar…" value="${esc(F.q)}" onchange="extFiltro.q=this.value;render()"><button class="sm sec" onclick="csvExtrato()">⬇ CSV</button></div>
+  ${lista.length?`<table><thead><tr><th>Data</th><th>Identificação</th><th class="num">Valor</th><th class="num">Saldo</th><th>Classificação</th><th>Observação</th><th>Controle Financeiro</th><th></th></tr></thead><tbody>${lista.slice(0,400).map(e=>{const l=e.lancId&&DB.lancamentos.find(x=>x.id===e.lancId);const cand=l?[]:candidatos(e);
+   return `<tr><td>${fd(e.data)}</td><td>${esc(e.ident)}</td><td class="num" style="color:${e.valor<0?'var(--bad)':'var(--ok)'}">${brl(e.valor)}</td><td class="num muted">${brl(sal[e.id])}</td>
+   <td><select style="width:auto;padding:3px;${e.cls==='A CLASSIFICAR'?'border-color:var(--warn)':''}" onchange="extSet('${e.id}','cls',this.value)">${CLASSES.map(c=>`<option ${c===e.cls?'selected':''}>${c}</option>`).join('')}</select></td>
+   <td><input style="padding:3px;min-width:110px" value="${esc(e.obs)}" onchange="extSet('${e.id}','obs',this.value)"></td>
+   <td>${l?`<span class="tag t-ok">conciliado</span> <span class="muted">${esc(l.descricao)}</span> <button class="sm sec" onclick="desconciliar('${e.id}')" title="Desfazer conciliação">↶</button>`:cand.length?`<select style="width:auto;padding:3px;max-width:230px" id="cc_${e.id}">${cand.map(c=>`<option value="${c.id}">${descLanc(c)}</option>`).join('')}</select> <button class="sm" onclick="conciliar('${e.id}',document.getElementById('cc_${e.id}').value)">🔗 Conciliar</button>`:'<span class="muted">—</span>'}${celFatura(e)}${alertaPend('e:'+e.id)?`<div class="alerta" style="margin-top:3px">⚠ Recebimento sem fatura <button class="sm sec" onclick="okAlerta('e:${e.id}')">✓ ok</button></div>`:''}</td>
+   <td><button class="sm danger" onclick="excluirExt('${e.id}')">✕</button></td></tr>`}).join('')}</tbody></table>${lista.length>400?'<div class="muted">Mostrando as 400 mais recentes; use os filtros.</div>':''}`:'<div class="empty">Nenhuma movimentação no filtro.</div>'}</div>`;
+}
+function extSet(id,k,v){const e=DB.extrato.find(x=>x.id===id);e[k]=v;save();if(k==='cls')render()}
+function excluirExt(id){if(!confirm('Excluir esta linha do extrato?'))return;const e=DB.extrato.find(x=>x.id===id);if(e.lancId)desconciliar(id);DB.extrato=DB.extrato.filter(x=>x.id!==id);save();render()}
+function csvExtrato(){const sal=saldos();const rows=[['Data','Identificação','Valor','Saldo','Classificação','Observação','Mês','Conciliado com']].concat(extratoOrdenado().map(e=>[fd(e.data),e.ident,String(e.valor).replace('.',','),String(sal[e.id]).replace('.',','),e.cls,e.obs,e.data.slice(5,7)+'/'+e.data.slice(0,4),DB.lancamentos.find(l=>l.id===e.lancId)?.descricao||'']));
+  baixarArq('extrato_ocularrent.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')}
+function vResultado(){
+  const meses=[...new Set(DB.extrato.map(e=>e.data.slice(0,7)))].sort();const anos=[...new Set(meses.map(m=>m.slice(0,4)))];
+  const ms=meses.filter(m=>!resAno||m.startsWith(resAno));const sal=saldos();
+  const soma=(m,cls)=>DB.extrato.filter(e=>e.data.slice(0,7)===m&&cls.includes(e.cls)).reduce((s,e)=>s+e.valor,0);
+  const saldoFim=m=>{const u=extratoOrdenado().filter(e=>e.data.slice(0,7)<=m).at(-1);return u?sal[u.id]:0};
+  const L=(rot,f,estilo='')=>`<tr style="${estilo}"><td>${rot}</td>${ms.map(m=>{const v=f(m);return `<td class="num" style="color:${v<0?'var(--bad)':'inherit'}">${v?brl(v).replace('R$','').trim():'–'}</td>`}).join('')}<td class="num"><b>${brl(ms.reduce((s,m)=>s+f(m),0)).replace('R$','').trim()}</b></td></tr>`;
+  const ent=m=>soma(m,CLS_ENT),desp=m=>soma(m,[...CLS_DESP,'A CLASSIFICAR']),nop=m=>soma(m,CLS_NOP);
+  const fat=ms.map(m=>soma(m,['RECEITA DE ALUGUEL'])),mx=Math.max(1,...fat);
+  return `<div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Faturamento mensal (receita de aluguel no extrato)</h3>
+   <select style="width:auto" onchange="resAno=this.value;render()"><option value="">Todos os anos</option>${anos.map(a=>`<option ${a===resAno?'selected':''}>${a}</option>`).join('')}</select></div>
+   <div style="display:flex;align-items:flex-end;gap:4px;height:170px;border-bottom:1px solid var(--line);padding-top:18px">${ms.map((m,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%" title="${m.slice(5)}/${m.slice(0,4)}: ${brl(fat[i])}"><div style="font-size:10px;color:var(--grey);white-space:nowrap">${fat[i]?Math.round(fat[i]/1000*10)/10+'k':''}</div><div style="width:100%;max-width:38px;background:var(--teal);border-radius:3px 3px 0 0;height:${fat[i]/mx*130}px"></div></div>`).join('')}</div>
+   <div style="display:flex;gap:4px">${ms.map(m=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--grey)">${m.slice(5)}/${m.slice(2,4)}</div>`).join('')}</div>
+   <div class="muted" style="margin-top:8px">Total no período: <b>${brl(fat.reduce((s,v)=>s+v,0))}</b> · média por mês com faturamento: ${brl(fat.filter(v=>v).reduce((s,v)=>s+v,0)/Math.max(1,fat.filter(v=>v).length))}</div></div>
+  <div class="card" style="overflow-x:auto"><h3 style="margin-top:0">Demonstrativo de caixa por mês</h3>
+  <table style="font-size:12px"><thead><tr><th>Classificação</th>${ms.map(m=>`<th class="num">${m.slice(5)}/${m.slice(2,4)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
+  ${CLS_ENT.map(c=>L(c,m=>soma(m,[c]))).join('')}${L('<b>(=) Entradas operacionais</b>',ent,'background:#eef6f0')}
+  ${[...CLS_DESP,'A CLASSIFICAR'].map(c=>L(c,m=>soma(m,[c]))).join('')}${L('<b>(=) Despesas operacionais</b>',desp,'background:#fbeeee')}
+  ${L('<b>(=) Resultado operacional</b>',m=>ent(m)+desp(m),'background:#e0f1f3;font-weight:bold')}
+  ${CLS_NOP.map(c=>L(c,m=>soma(m,[c]))).join('')}
+  ${L('<b>(=) Variação do caixa</b>',m=>ent(m)+desp(m)+nop(m),'background:#eef2f5')}
+  <tr style="background:var(--navy);color:#fff"><td>Saldo no fim do mês</td>${ms.map(m=>`<td class="num">${brl(saldoFim(m)).replace('R$','').trim()}</td>`).join('')}<td></td></tr>
+  </tbody></table><p class="muted">Investimento (compra de equipamentos), distribuição aos sócios e repasses ficam fora do resultado operacional. Linhas "A CLASSIFICAR" entram como despesa até serem classificadas.</p></div>`;
+}
+
+/* ================= DISPONIBILIDADE ================= */
+let dispIni=addM(hoje().slice(0,7)+'-01',-2);
+function vDisp(){
+  const meses=9;const ini=dispIni,fimJ=addD(addM(ini,meses),-1);
+  const t0=new Date(ini+'T00:00').getTime(),t1=new Date(fimJ+'T23:59').getTime();
+  const pct=d=>Math.max(0,Math.min(100,(new Date(d+'T12:00').getTime()-t0)/(t1-t0)*100));
+  const pctFim=d=>pct(addD(d,1));
+  const mesesL=[...Array(meses)].map((_,i)=>new Date(addM(ini,i)+'T12:00').toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}));
+  const cores=['#0F7B8C','#0B1F3A','#6B4FA0','#C27C0E','#1E8A4C','#B3261E','#2E6FB5','#8C4A0F'];
+  const corC=nome=>cores[[...String(nome)].reduce((s,ch)=>s+ch.charCodeAt(0),0)%cores.length];
+  const hp=pct(hoje());
+  const linhas=DB.equipamentos.filter(e=>e.manual!=='Baixado');
+  return `<h2>Controle de Disponibilidade</h2>
+  <div class="card"><div class="row"><h3 style="margin:0;flex:1">Consultar período</h3>
+   <input type="date" id="qIni" style="width:auto" value="${hoje()}"> por <input type="number" id="qDias" style="width:80px" value="30"> dias
+   <button onclick="consultaDisp()">Verificar disponibilidade</button></div><div id="resDisp" style="margin-top:12px"></div></div>
+  <div class="card"><div class="row" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Agenda de ocupação</h3>
+   <button class="sm sec" onclick="dispIni=addM(dispIni,-3);render()">◀ 3 meses</button><button class="sm sec" onclick="dispIni=addM(hoje().slice(0,7)+'-01',-2);render()">Hoje</button><button class="sm sec" onclick="dispIni=addM(dispIni,3);render()">3 meses ▶</button></div>
+  <div class="gantt"><table><thead><tr><th style="width:210px">Unidade</th><th style="width:95px">Hoje</th><th style="padding:0"><div style="display:flex">${mesesL.map(m=>`<div style="flex:1;text-align:center;font-size:11px;padding:8px 0;border-left:1px solid #ffffff33">${m}</div>`).join('')}</div></th></tr></thead>
+  <tbody>${linhas.map(e=>`<tr><td><b>${esc(e.nome)}</b><br><span class="muted">${esc(modById(e.modeloId)?.nome)}</span></td><td>${tagStatus(statusAtual(e))}</td>
+   <td class="c" style="background:${e.manual==='Manutenção'?'repeating-linear-gradient(45deg,#fbe9e7,#fbe9e7 6px,#fff 6px,#fff 12px)':e.manual==='Locado'?'repeating-linear-gradient(45deg,#e0f1f3,#e0f1f3 6px,#fff 6px,#fff 12px)':'none'}">
+   ${[...Array(meses)].map((_,i)=>`<div style="position:absolute;top:0;bottom:0;left:${i/meses*100}%;border-left:1px solid #eef2f5"></div>`).join('')}
+   <div style="position:absolute;left:${hp}%;top:0;bottom:0;border-left:2px dashed var(--bad);z-index:2"></div>
+   ${ocupacoes(e.id).filter(c=>c.fim>=ini&&c.inicio<=fimJ).map(c=>{const l=pct(c.inicio),r=pctFim(c.fim);return `<div class="bar" title="${c.numero} · ${esc(c.cliente.nome)} · ${fd(c.inicio)}–${fd(c.fim)} (${c.status})" style="left:${l}%;width:${Math.max(r-l,.4)}%;background:${corC(c.cliente.nome)}">${esc(c.cliente.nome)}</div>`}).join('')}
+   </td></tr>`).join('')}</tbody></table></div>
+  <p class="muted">Só aparecem contratos <b>efetivados</b> (assinados e arquivados); contratos apenas gerados não bloqueiam a agenda · linha vermelha = hoje · hachurado vermelho = manutenção · hachurado azul = locado fora do sistema (ex.: Prime). Passe o mouse sobre a barra para ver detalhes.</p></div>`;
+}
+function consultaDisp(){
+  const i=document.getElementById('qIni').value,f=addD(i,(+document.getElementById('qDias').value||1)-1);
+  const res=DB.modelos.map(m=>{const us=DB.equipamentos.filter(e=>e.modeloId===m.id&&e.manual!=='Baixado');return {m,tot:us.length,liv:us.filter(e=>livreNoPeriodo(e.id,i,f))}}).filter(x=>x.tot);
+  document.getElementById('resDisp').innerHTML=`<table><thead><tr><th>Modelo</th><th class="num">Total</th><th class="num">Livres de ${fd(i)} a ${fd(f)}</th><th>Unidades livres</th></tr></thead><tbody>${res.map(x=>`<tr><td>${esc(x.m.nome)}</td><td class="num">${x.tot}</td><td class="num"><b style="color:${x.liv.length?'var(--ok)':'var(--bad)'}">${x.liv.length}</b></td><td class="muted">${x.liv.map(e=>esc(e.nome)).join(', ')||'—'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ================= ESTOQUE ================= */
+let eqEdit=null;
+function vEstoque(){
+  const e=eqEdit||{};const h=hoje(),a12=addM(h,-12);
+  const stats=x=>{let dias=0,rec=0;ocupacoes(x.id).forEach(c=>{const it=c.itens.find(i=>i.eqId===x.id);rec+=bloqueia(c)?it.valor*(c.total/(c.bruto||c.total||1)):0;
+    const a=c.inicio>a12?c.inicio:a12,b=c.fim<h?c.fim:h;if(b>=a&&bloqueia(c))dias+=diasEntre(a,b)});return {dias,rec}};
+  return `<h2>Controle de Estoque</h2>
+  <div class="card"><h3 style="margin-top:0">Unidades <span class="muted">· situação calculada pelos contratos (Locado/Reservado) ou definida manualmente</span></h3>
+  <table><thead><tr><th>Unidade</th><th>Modelo</th><th>Situação</th><th>Com quem / onde</th><th class="num">Ocupação 12m</th><th class="num">Receita histórica</th><th class="num">Custo de aquisição</th><th class="num">Retorno</th><th></th></tr></thead><tbody>${DB.equipamentos.map(x=>{const s=stats(x);return `<tr><td><b>${esc(x.nome)}</b></td><td>${esc(modById(x.modeloId)?.nome)}</td><td>${tagStatus(statusAtual(x))}</td><td>${ondeEsta(x)}</td><td class="num">${Math.round(s.dias/365*100)}%</td><td class="num">${brl(s.rec)}</td><td class="num">${x.custo?brl(x.custo)+(x.aquisicao?`<br><span class="muted">${fd(x.aquisicao)}</span>`:''):'<span class="muted">—</span>'}</td><td class="num">${x.custo?`<b style="color:${s.rec>=x.custo?'var(--ok)':'inherit'}">${Math.round(s.rec/x.custo*100)}%</b>`:'—'}</td>
+  <td><div class="row"><button class="sm sec" onclick="eqEdit=DB.equipamentos.find(e=>e.id==='${x.id}');render();document.getElementById('fEq').scrollIntoView()">Editar</button><button class="sm danger" onclick="excluir('equipamentos','${x.id}')">✕</button></div></td></tr>`}).join('')}</tbody></table></div>
+  <div class="card" id="fEq"><h3 style="margin-top:0">${e.id?'Editar '+esc(e.nome):'Cadastrar unidade'}</h3>
+  <form onsubmit="salvarEq(event)" class="grid g4">
+   <div><label>Identificação da unidade</label><input name="nome" required value="${esc(e.nome)}" placeholder="ex.: AUTO ARGO 4"></div>
+   <div><label>Modelo</label><select name="modeloId">${DB.modelos.map(m=>`<option value="${m.id}" ${m.id===e.modeloId?'selected':''}>${esc(m.nome)}</option>`).join('')}</select></div>
+   <div><label>Situação manual</label><select name="manual">${[['','Automática (pelos contratos)'],['Manutenção','Manutenção'],['Locado','Locado fora do sistema'],['Baixado','Baixado']].map(s=>`<option value="${s[0]}" ${s[0]===(e.manual||'')?'selected':''}>${s[1]}</option>`).join('')}</select></div>
+   <div><label>Com quem / onde está</label><input name="local" value="${esc(e.local)}"></div>
+   <div><label>Data de aquisição</label><input type="date" name="aquisicao" value="${esc(e.aquisicao)}"></div>
+   <div><label>Custo de aquisição (R$)</label><input type="number" step="0.01" name="custo" value="${e.custo||''}"></div>
+   <div><label>Observações</label><input name="obs" value="${esc(e.obs)}"></div>
+   <div class="row" style="align-self:end"><button>💾 Salvar</button>${e.id?'<button type="button" class="sec" onclick="eqEdit=null;render()">Cancelar</button>':''}</div>
+  </form></div>
+  <div class="card"><b>💲 Preços</b> — a tabela base agora fica na aba <a href="#" onclick="ir('precos');return false">Tabela de Preços</a>.</div>`;
+}
+function salvarEq(ev){ev.preventDefault();const f=ev.target;const e=eqEdit||{id:uid()};
+  ['nome','modeloId','manual','local','obs','aquisicao'].forEach(k=>e[k]=f[k].value);e.custo=+f.custo.value||0;
+  if(!DB.equipamentos.includes(e))DB.equipamentos.push(e);save();eqEdit=null;render()}
+function salvarTabela(ev){ev.preventDefault();const f=ev.target;DB.modelos.forEach(m=>{m.nome=f['n_'+m.id].value;['diaria','semanal','quinzenal','mensal','reposicao'].forEach(k=>m[k]=+f[k+'_'+m.id].value||0)});save();alert('Tabela salva.');render()}
+function excluirModelo(id){if(DB.equipamentos.some(e=>e.modeloId===id))return alert('Há unidades deste modelo no estoque.');DB.modelos=DB.modelos.filter(m=>m.id!==id);save();render()}
+
+/* ================= TABELA DE PREÇOS ================= */
+const FAIXAS=[['diaria','Diária',1],['semanal','Semanal',7],['quinzenal','Quinzenal',15],['mensal','Mensal',30]];
+let simDias=10,reajuste={pct:'',cat:'',arred:'10'};
+function praticado(m){ // desconto médio praticado nos contratos efetivados dos últimos 12 meses
+  const a12=addM(hoje(),-12);let v=0,t=0,n=0;
+  DB.contratos.filter(c=>bloqueia(c)&&c.inicio>=a12).forEach(c=>c.itens.forEach(i=>{const e=eqById(i.eqId);if(e?.modeloId!==m.id||!(+i.valor>0))return;const p=precoModelo(m,c.dias||diasEntre(c.inicio,c.fim)+1);if(p>0){v+=+i.valor;t+=p;n++}}));
+  return n?{n,pct:(v/t-1)*100}:null}
+function vPrecos(){
+  const cats=[...new Set(DB.modelos.map(m=>m.categoria).filter(Boolean))].sort();
+  const un=m=>DB.equipamentos.filter(e=>e.modeloId===m.id&&e.manual!=='Baixado').length;
+  const hist=(DB.precoHist||[]).slice().reverse();
+  return `<h2>Tabela de Preços</h2>
+  <div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0;flex:1">Tabela base <span class="muted">· usada automaticamente em propostas e contratos (R$ pelo período; 0 = não praticado)</span></h3>
+   <button class="sm sec" onclick="abrirModal(docTabelaPrecos())">🖨 Tabela para cliente (PDF)</button><button class="sm sec" onclick="csvPrecos()">⬇ CSV</button></div>
+  <form onsubmit="salvarPrecos(event)"><table><thead><tr><th>Modelo</th><th>Categoria</th><th class="num">Unid.</th>${FAIXAS.map(f=>`<th>${f[1]} (${f[2]}d)</th>`).join('')}<th>Reposição</th><th class="num" title="Diferença média entre o valor fechado nos contratos efetivados dos últimos 12 meses e o preço de tabela do mesmo prazo">Praticado 12m</th><th></th></tr></thead><tbody>
+  ${DB.modelos.map(m=>{const pr=praticado(m);return `<tr><td><input name="n_${m.id}" value="${esc(m.nome)}" style="min-width:190px"></td><td><input name="c_${m.id}" value="${esc(m.categoria||'')}" list="dlCats" style="min-width:110px"></td><td class="num">${un(m)}</td>
+   ${FAIXAS.map(([k,,d])=>`<td><input type="number" step="0.01" min="0" name="${k}_${m.id}" value="${m[k]||0}" style="width:95px">${+m[k]>0&&d>1?`<div class="muted" style="font-size:11px">${brl(m[k]/d)}/dia</div>`:''}</td>`).join('')}
+   <td><input type="number" step="0.01" min="0" name="reposicao_${m.id}" value="${m.reposicao||0}" style="width:100px"></td>
+   <td class="num">${pr?`<span class="${pr.pct<-15?'warn':''}" title="${pr.n} item(ns) locado(s)">${pr.pct>=0?'+':''}${pr.pct.toFixed(0)}%</span><div class="muted" style="font-size:11px">${pr.n} locação(ões)</div>`:'<span class="muted">—</span>'}</td>
+   <td><button type="button" class="sm danger" onclick="excluirModelo('${m.id}')">✕</button></td></tr>`}).join('')}
+  </tbody></table><datalist id="dlCats">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</datalist>
+  <div class="row" style="margin-top:10px"><button>💾 Salvar tabela</button><button type="button" class="sec" onclick="DB.modelos.push({id:uid(),nome:'Novo modelo',categoria:'',diaria:0,semanal:0,quinzenal:0,mensal:0,reposicao:0});save();render()">+ Novo modelo</button></div>
+  <p class="muted">Regra de cálculo: usa a faixa mais longa que cabe no prazo, proporcional aos dias, sem passar do preço da faixa seguinte. Ex.: 10 dias de autorrefrator = 990/7×10 = R$ 1.414 → limitado ao quinzenal de R$ 1.350. 60 dias = 2 × mensal. “Praticado 12m” compara o valor fechado nos contratos com a tabela (negativo = desconto médio).</p></form></div>
+  <div class="grid g2">
+  <div class="card"><h3 style="margin-top:0">🧮 Simulador de prazo</h3>
+   <div class="row"><label style="margin:0">Dias de locação</label><input type="number" min="1" value="${simDias}" style="width:90px" onchange="simDias=Math.max(1,+this.value||1);render()">
+   ${[1,3,7,10,15,30,60,90].map(d=>`<button class="sm ${d===simDias?'':'sec'}" onclick="simDias=${d};render()">${d}d</button>`).join('')}</div>
+   <table style="margin-top:8px"><thead><tr><th>Modelo</th><th class="num">Preço ${simDias} dia(s)</th><th class="num">Por dia</th></tr></thead><tbody>
+   ${DB.modelos.map(m=>{const p=precoModelo(m,simDias);return `<tr><td>${esc(m.nome)}</td><td class="num">${p?brl(p):'<span class="muted">sem preço</span>'}</td><td class="num muted">${p?brl(p/simDias):''}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="card"><h3 style="margin-top:0">📈 Reajuste em lote</h3>
+   <form class="grid g2" onsubmit="aplicarReajuste(event)">
+    <div><label>Percentual (%)</label><input name="pct" type="number" step="0.1" required placeholder="ex.: 5 ou -10" value="${esc(reajuste.pct)}"></div>
+    <div><label>Aplicar em</label><select name="cat"><option value="">Todos os modelos</option>${cats.map(c=>`<option ${c===reajuste.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+    <div><label>Arredondar para</label><select name="arred">${[['1','R$ 1'],['5','R$ 5'],['10','R$ 10'],['50','R$ 50']].map(o=>`<option value="${o[0]}" ${o[0]===reajuste.arred?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+    <div style="align-self:end"><button>Aplicar reajuste</button></div></form>
+   <p class="muted">Aplica-se às faixas de preço (não altera o valor de reposição). Propostas e contratos já emitidos mantêm o valor original.</p>
+   <h4 style="margin-bottom:4px">Histórico de alterações</h4>
+   <div style="max-height:220px;overflow:auto;font-size:13px">${hist.length?hist.slice(0,200).map(h=>`<div>${fd(h.data)} · <b>${esc(h.modelo)}</b> · ${esc(h.campo)}: ${brl(h.de)} → ${brl(h.para)}${h.motivo?` <span class="muted">(${esc(h.motivo)})</span>`:''}</div>`).join(''):'<div class="muted">Nenhuma alteração registrada ainda.</div>'}</div></div></div>`;
+}
+function registrarPreco(m,k,de,para,motivo){if(+de===+para)return;DB.precoHist=DB.precoHist||[];DB.precoHist.push({data:hoje(),modelo:m.nome,campo:({diaria:'Diária',semanal:'Semanal',quinzenal:'Quinzenal',mensal:'Mensal',reposicao:'Reposição'})[k],de:+de||0,para:+para||0,motivo:motivo||''})}
+function salvarPrecos(ev){ev.preventDefault();const f=ev.target;let n=0;
+  DB.modelos.forEach(m=>{m.nome=f['n_'+m.id].value.trim()||m.nome;m.categoria=f['c_'+m.id].value.trim();
+    ['diaria','semanal','quinzenal','mensal','reposicao'].forEach(k=>{const v=+f[k+'_'+m.id].value||0;if(v!==(+m[k]||0)){registrarPreco(m,k,m[k],v);n++}m[k]=v})});
+  save();render();alert(n?`Tabela salva (${n} preço(s) alterado(s)).`:'Tabela salva.')}
+function aplicarReajuste(ev){ev.preventDefault();const f=ev.target;const pct=+f.pct.value,cat=f.cat.value,ar=+f.arred.value||1;reajuste={pct:f.pct.value,cat,arred:f.arred.value};
+  if(!pct)return;const ms=DB.modelos.filter(m=>!cat||m.categoria===cat);
+  const prev=ms.flatMap(m=>FAIXAS.filter(([k])=>+m[k]>0).map(([k,l])=>`${m.nome} · ${l}: ${brl(m[k])} → ${brl(Math.round(m[k]*(1+pct/100)/ar)*ar)}`));
+  if(!prev.length)return alert('Nenhum preço para reajustar.');
+  if(!confirm(`Reajuste de ${pct>0?'+':''}${pct}% em ${cat||'todos os modelos'}:\n\n${prev.slice(0,25).join('\n')}${prev.length>25?`\n… e mais ${prev.length-25}`:''}\n\nAplicar?`))return;
+  ms.forEach(m=>FAIXAS.forEach(([k])=>{if(+m[k]>0){const v=Math.round(m[k]*(1+pct/100)/ar)*ar;registrarPreco(m,k,m[k],v,`reajuste ${pct>0?'+':''}${pct}%`);m[k]=v}}));
+  reajuste.pct='';save();render()}
+function docTabelaPrecos(){const C=DB.config;const ms=DB.modelos.filter(m=>FAIXAS.some(([k])=>+m[k]>0));
+  const cats=[...new Set(ms.map(m=>m.categoria||'Outros'))];
+  return `<div class="doc"><div class="hd"><b>OR</b> OcularRent<small>LOCAÇÃO DE EQUIPAMENTOS OFTALMOLÓGICOS</small></div>
+  <div class="kick">TABELA DE PREÇOS DE LOCAÇÃO · ${fd(hoje())}</div>
+  <table style="margin-top:12px"><tr><th>Equipamento</th>${FAIXAS.map(f=>`<th style="text-align:right">${f[1]}<br><small>${f[2]} dia${f[2]>1?'s':''}</small></th>`).join('')}</tr>
+  ${cats.map(c=>`<tr><td colspan="5" style="background:#eef5f6;font-weight:600">${esc(c)}</td></tr>${ms.filter(m=>(m.categoria||'Outros')===c).map(m=>`<tr><td>${esc(m.nome)}</td>${FAIXAS.map(([k])=>`<td style="text-align:right">${+m[k]>0?brl(m[k]):'—'}</td>`).join('')}</tr>`).join('')}`).join('')}</table>
+  <p><b>Condições:</b> valores por equipamento para o período indicado. Prazos intermediários são calculados proporcionalmente, sem exceder o valor da faixa seguinte; acima de 30 dias, aplica-se o valor mensal proporcional. Retirada e devolução em ${esc(C.localRetirada||'nossa sede')}. Pagamento antecipado via PIX (${esc(C.pix)}). Valores sujeitos à disponibilidade e válidos por ${esc(C.validadeProposta||15)} dias.</p>
+  <div class="ft">${esc(C.razao)} · CNPJ ${esc(C.cnpj)} · ${esc(C.telefone||'')} · ${esc(C.email)}</div></div>`}
+function csvPrecos(){const rows=[['Modelo','Categoria','Diária','Semanal','Quinzenal','Mensal','Reposição']].concat(DB.modelos.map(m=>[m.nome,m.categoria,m.diaria,m.semanal,m.quinzenal,m.mensal,m.reposicao].map(v=>typeof v==='number'?String(v).replace('.',','):v)));
+  baixarArq('tabela_precos_ocularrent.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv')}
+
+/* ================= CONFIGURAÇÕES ================= */
+function vConfig(){if(!AUTH.admin())return '<h2>Configurações</h2>'+vUsuarios();const C=DB.config;const campos=[['razao','Razão social'],['cnpj','CNPJ'],['endereco','Endereço da sede'],['email','E-mail'],['telefone','Telefone'],['rep','Representante legal'],['repCpf','CPF do representante'],['pix','Chave PIX'],['localRetirada','Local de retirada/devolução'],['cidade','Cidade (data do contrato)'],['foro','Foro'],
+  ['multaDiaria','Multa por dia de atraso na devolução (R$)'],['cancelDias','Cancelamento sem multa até (dias antes)'],['cancelMulta','Multa de cancelamento (%)'],['infracaoMulta','Multa por descumprimento (%)'],['prazoSanar','Prazo para sanar infração (dias úteis)'],['renovAntecedencia','Antecedência para renovação (dias)'],['validadeProposta','Validade da proposta (dias)'],['pastaContratos','Pasta dos contratos (relativa a este arquivo)'],['pastaFaturas','Pasta das faturas (relativa a este arquivo)']];
+  return `<h2>Configurações dos documentos</h2><div class="card"><form onsubmit="salvarConfig(event)" class="grid g3">${campos.map(([k,l])=>`<div><label>${l}</label><input name="${k}" value="${esc(C[k])}"></div>`).join('')}
+  <div class="row" style="align-self:end"><button>💾 Salvar</button></div></form>
+  <p class="muted">Esses dados entram automaticamente em todas as propostas e contratos.</p></div>
+  <div class="card"><h3 style="margin-top:0">Restaurar dados iniciais</h3><p class="muted">Apaga tudo e recomeça só com o cadastro da empresa, a tabela de preços e as unidades do estoque.</p><button class="danger" onclick="if(confirm('ATENÇÃO: apaga TODOS os dados da nuvem, para todos os usuários, e recomeça do cadastro básico. Continuar?')&&prompt('Digite APAGAR para confirmar:')==='APAGAR'){ARQ.limpar();DB=seed();save();render()}">Restaurar</button></div>${vUsuarios()}`}
+function salvarConfig(ev){ev.preventDefault();const f=ev.target;Object.keys(DB.config).forEach(k=>{if(f[k])DB.config[k]=f[k].value});save();alert('Configurações salvas.')}
+
+/* ================= UTIL ================= */
+function excluir(col,id){
+  if(col==='equipamentos'&&DB.contratos.some(c=>!c.importado&&c.itens.some(i=>i.eqId===id)))return alert('Esta unidade está em contrato. Marque a situação como "Baixado" em vez de excluir.');
+  if(!confirm('Excluir definitivamente este registro?'))return;if(col==='lancamentos')DB.extrato.forEach(e=>{if(e.lancId===id)delete e.lancId});
+  DB[col]=DB[col].filter(x=>x.id!==id);if(col==='contratos')ARQ.del(id);if(col==='contratos')DB.lancamentos=DB.lancamentos.filter(l=>l.contratoId!==id||l.pago);save();render()}
+function abrirModal(h,form){document.getElementById('printArea').innerHTML=h;document.getElementById('btnPrint').style.display=form?'none':'';document.getElementById('modal').classList.add('on')}
+function fecharModal(){document.getElementById('modal').classList.remove('on')}
+function baixarArq(nome,conteudo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.download=nome;a.click()}
+/* ================= ACESSO: LOGIN, USUÁRIOS E CRIPTOGRAFIA ================= */
+// Os dados ficam criptografados (AES-256-GCM) no navegador. A chave dos dados só é aberta com a senha de um usuário
+// (PBKDF2-SHA256) ou com o código de recuperação. Sem senha ou código, não há como recuperar os dados.
+const AUTHKEY='ocularrent_auth',ENCKEY='ocularrent_op_enc',FALHAKEY='ocularrent_falhas',ITER=310000;
+const AUTH={dek:null,user:null,ult:Date.now(),
+  cfg(){try{return JSON.parse(localStorage.getItem(AUTHKEY))}catch(e){return null}},
+  salvarCfg(c){localStorage.setItem(AUTHKEY,JSON.stringify(c))},
+  admin(){return this.user?.perfil==='Administrador'}};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+const ub64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function kek(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey'])}
+async function embrulhar(dek,pw){const salt=rnd(16),iv=rnd(12);const ct=await crypto.subtle.wrapKey('raw',dek,await kek(pw,salt,ITER),{name:'AES-GCM',iv});return {salt:b64(salt),iv:b64(iv),ct:b64(ct),iter:ITER}}
+async function desembrulhar(w,pw){return crypto.subtle.unwrapKey('raw',ub64(w.ct),await kek(pw,ub64(w.salt),w.iter),{name:'AES-GCM',iv:ub64(w.iv)},{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function encRaw(bytes,key=AUTH.dek){const iv=rnd(12);return {iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes)}}
+async function decRaw(o,key=AUTH.dek){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.ct))}
+async function encStr(s,key){const o=await encRaw(new TextEncoder().encode(s),key);return {iv:b64(o.iv),ct:b64(o.ct)}}
+async function decStr(o,key){return new TextDecoder().decode(await decRaw({iv:ub64(o.iv),ct:ub64(o.ct)},key))}
+const normU=u=>String(u||'').trim().toLowerCase();
+function codigoRecuperacao(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=rnd(20);return [...r].map(x=>A[x%A.length]).join('').match(/.{4}/g).join('-')}
+
+// salvamento criptografado (fila para não sobrepor gravações)
+let filaSave=Promise.resolve(),salvando=0;
+function save(){if(!AUTH.dek||!DB)return;const s=JSON.stringify(DB),k=AUTH.dek;salvando++;
+  filaSave=filaSave.then(()=>encStr(s,k)).then(e=>localStorage.setItem(ENCKEY,JSON.stringify(e))).catch(err=>alert('Falha ao salvar os dados: '+err.message)).finally(()=>salvando--)}
+window.addEventListener('beforeunload',e=>{if(salvando){e.preventDefault();e.returnValue=''}});
+
+// arquivos anexados (contratos assinados) também criptografados no IndexedDB
+async function arqCifrar(v){const m=await encRaw(new TextEncoder().encode(JSON.stringify({nome:v.nome,tipo:v.tipo})));const d=await encRaw(new Uint8Array(await v.blob.arrayBuffer()));return {e:1,m,d}}
+async function arqDecifrar(v){if(!v||!v.e)return v;const m=JSON.parse(new TextDecoder().decode(await decRaw(v.m)));return {nome:m.nome,tipo:m.tipo,blob:new Blob([await decRaw(v.d)],{type:m.tipo})}}
+ARQ._put=ARQ.put;ARQ._get=ARQ.get;ARQ._todos=ARQ.todos;
+ARQ.put=async function(k,v){return this._put(k,await arqCifrar(v))};
+ARQ.get=async function(k){return arqDecifrar(await this._get(k))};
+ARQ.todos=async function(){const t=await this._todos(),o={};for(const [k,v] of Object.entries(t))o[k]=await arqDecifrar(v);return o};
+async function cifrarArquivosAntigos(){const t=await ARQ._todos().catch(()=>({}));for(const [k,v] of Object.entries(t))if(v&&!v.e&&v.blob)await ARQ._put(k,await arqCifrar(v))}
+
+// telas
+function telaAuth(html){document.body.classList.add('locked');document.getElementById('authBody').innerHTML=html;const i=document.querySelector('#authBody input');if(i)i.focus()}
+const campoSenha=(n,l,ac='current-password')=>`<label>${l}</label><input type="password" name="${n}" required autocomplete="${ac}" minlength="${ac==='new-password'?8:1}">`;
+function telaLogin(msg){const c=AUTH.cfg();
+  telaAuth(`<h2>Acesso ao módulo</h2>${msg?`<div class="authmsg">${esc(msg)}</div>`:''}
+  <form onsubmit="entrar(event)"><label>Usuário</label><input name="u" required autocomplete="username" value="${esc(localStorage.getItem('ocularrent_ultuser')||'')}">
+  ${campoSenha('p','Senha')}<button style="width:100%;margin-top:14px" id="btnEntrar">Entrar</button></form>
+  <div class="authlinks"><a href="#" onclick="telaRecuperar();return false">Esqueci a senha</a></div>`);
+  const u=document.querySelector('#authBody [name=u]');if(u.value)document.querySelector('#authBody [name=p]').focus()}
+function bloqueioRestante(){const f=JSON.parse(localStorage.getItem(FALHAKEY)||'{"n":0,"ate":0}');return {f,s:Math.max(0,Math.ceil((f.ate-Date.now())/1000))}}
+async function entrar(ev){ev.preventDefault();const F=ev.target,{f,s}=bloqueioRestante();
+  if(s)return telaLogin(`Muitas tentativas. Aguarde ${s} segundos.`);
+  const c=AUTH.cfg(),u=c.users.find(x=>x.u===normU(F.u.value));const b=document.getElementById('btnEntrar');b.disabled=true;b.textContent='Verificando…';
+  let dek=null;try{if(u)dek=await desembrulhar(u.w,F.p.value)}catch(e){}
+  if(!dek){f.n++;if(f.n>=5)f.ate=Date.now()+Math.min(900,30*2**(f.n-5))*1000;localStorage.setItem(FALHAKEY,JSON.stringify(f));return telaLogin('Usuário ou senha inválidos.')}
+  localStorage.removeItem(FALHAKEY);localStorage.setItem('ocularrent_ultuser',u.u);u.ultimo=new Date().toISOString();AUTH.salvarCfg(c);
+  await abrirSessao(dek,u)}
+async function abrirSessao(dek,u){AUTH.dek=dek;AUTH.user={u:u.u,nome:u.nome,perfil:u.perfil};
+  let d=null;const raw=localStorage.getItem(ENCKEY);
+  if(raw){try{d=JSON.parse(await decStr(JSON.parse(raw)))}catch(e){AUTH.dek=null;return telaLogin('Não foi possível abrir os dados com esta chave.')}}
+  if(d){d.contratos.forEach(c=>{if(c.status==='Assinado')c.status='Efetivado'});migrar(d)}else d=seed();
+  DB=d;save();await cifrarArquivosAntigos();
+  document.body.classList.remove('locked');document.getElementById('authBody').innerHTML='';
+  document.getElementById('userBox').innerHTML=`👤 ${esc(u.nome)} <span style="opacity:.7">(${u.perfil})</span>`;
+  document.querySelectorAll('.soAdmin').forEach(x=>x.style.display=AUTH.admin()?'':'none');
+  AUTH.ult=Date.now();aba='inicio';render()}
+function sair(motivo){if(salvando)return setTimeout(()=>sair(motivo),200);AUTH.dek=null;AUTH.user=null;DB=null;fecharModal();document.getElementById('view').innerHTML='';document.getElementById('nav').innerHTML='';telaLogin(motivo)}
+// bloqueio por inatividade
+['mousemove','keydown','click','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>AUTH.ult=Date.now(),{passive:true}));
+setInterval(()=>{const c=AUTH.cfg();if(AUTH.dek&&c&&Date.now()-AUTH.ult>(+c.timeoutMin||30)*60000)sair('Sessão encerrada por inatividade.')},20000);
+
+// primeiro acesso
+function telaSetup(){telaAuth(`<h2>Primeiro acesso</h2><p class="muted">Crie o usuário administrador. A partir de agora os dados do módulo ficam criptografados e só abrem com usuário e senha.</p>
+  <form onsubmit="criarAdmin(event)"><label>Seu nome</label><input name="nome" required autocomplete="name"><label>Usuário</label><input name="u" required autocomplete="username" placeholder="ex.: rodrigo">
+  ${campoSenha('p','Senha (mínimo 8 caracteres)','new-password')}${campoSenha('p2','Confirme a senha','new-password')}
+  <button style="width:100%;margin-top:14px" id="btnCriar">Criar acesso</button></form>
+  <div class="authlinks"><a href="#" onclick="document.getElementById('impAuth').click();return false">Restaurar a partir de um backup</a></div>`)}
+async function criarAdmin(ev){ev.preventDefault();const F=ev.target;if(F.p.value!==F.p2.value)return alert('As senhas não conferem.');
+  const u=normU(F.u.value);if(!/^[a-z0-9._-]{3,}$/.test(u))return alert('Usuário: pelo menos 3 caracteres (letras, números, ponto, hífen).');
+  document.getElementById('btnCriar').disabled=true;
+  const dek=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);const cod=codigoRecuperacao();
+  const user={u,nome:F.nome.value.trim(),perfil:'Administrador',w:await embrulhar(dek,F.p.value),criado:hoje(),ultimo:new Date().toISOString()};
+  // dados existentes (versão sem senha) ou iniciais
+  AUTH.dek=dek;DB=load();
+  const s=JSON.stringify(DB);localStorage.setItem(ENCKEY,JSON.stringify(await encStr(s,dek)));
+  AUTH.salvarCfg({v:1,users:[user],rec:await embrulhar(dek,cod.replace(/-/g,'')),timeoutMin:30});
+  localStorage.removeItem(KEY);localStorage.setItem('ocularrent_ultuser',u);
+  mostrarCodigo(cod,()=>abrirSessao(dek,user))}
+function mostrarCodigo(cod,depois){window._depoisCod=depois;
+  telaAuth(`<h2>Código de recuperação</h2><p>Anote este código e guarde em local seguro (fora deste computador). Ele é a <b>única</b> forma de recuperar o acesso se todas as senhas forem esquecidas.</p>
+  <div class="codigo">${cod}</div><label style="display:flex;gap:6px;align-items:center;margin-top:12px"><input type="checkbox" style="width:auto" onchange="document.getElementById('btnCod').disabled=!this.checked"> Anotei o código</label>
+  <button style="width:100%;margin-top:10px" id="btnCod" disabled onclick="window._depoisCod()">Continuar</button>`)}
+// esqueci a senha
+function telaRecuperar(){telaAuth(`<h2>Recuperar acesso</h2><p class="muted">Use o código de recuperação gerado no primeiro acesso, ou peça a um administrador para redefinir sua senha.</p>
+  <form onsubmit="recuperar(event)"><label>Usuário</label><input name="u" required autocomplete="username"><label>Código de recuperação</label><input name="c" required placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off">
+  ${campoSenha('p','Nova senha (mínimo 8)','new-password')}${campoSenha('p2','Confirme a nova senha','new-password')}<button style="width:100%;margin-top:14px">Redefinir senha</button></form>
+  <div class="authlinks"><a href="#" onclick="telaLogin();return false">Voltar</a></div>`)}
+async function recuperar(ev){ev.preventDefault();const F=ev.target,{f,s}=bloqueioRestante();if(s)return alert(`Muitas tentativas. Aguarde ${s} segundos.`);
+  if(F.p.value!==F.p2.value)return alert('As senhas não conferem.');const c=AUTH.cfg(),u=c.users.find(x=>x.u===normU(F.u.value));
+  let dek=null;try{dek=await desembrulhar(c.rec,F.c.value.toUpperCase().replace(/[^A-Z0-9]/g,''))}catch(e){}
+  if(!dek||!u){f.n++;if(f.n>=5)f.ate=Date.now()+Math.min(900,30*2**(f.n-5))*1000;localStorage.setItem(FALHAKEY,JSON.stringify(f));return alert('Usuário ou código inválidos.')}
+  localStorage.removeItem(FALHAKEY);u.w=await embrulhar(dek,F.p.value);AUTH.salvarCfg(c);telaLogin('Senha redefinida. Entre com a nova senha.')}
+
+// gestão de usuários (Configurações)
+function vUsuarios(){const c=AUTH.cfg();const me=AUTH.user.u;
+  const minha=`<div class="card"><h3 style="margin-top:0">🔑 Minha senha</h3><form class="grid g4" onsubmit="trocarSenha(event)">
+   <div>${campoSenha('a','Senha atual')}</div><div>${campoSenha('p','Nova senha (mín. 8)','new-password')}</div><div>${campoSenha('p2','Confirme','new-password')}</div><div style="align-self:end"><button>Alterar senha</button></div></form></div>`;
+  if(!AUTH.admin())return minha;
+  return minha+`<div class="card"><h3 style="margin-top:0">👥 Usuários do módulo</h3>
+  <table><thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Criado</th><th>Último acesso</th><th></th></tr></thead><tbody>
+  ${c.users.map(x=>`<tr><td>${esc(x.nome)}${x.u===me?' <span class="muted">(você)</span>':''}</td><td>${esc(x.u)}</td><td>${x.u===me?x.perfil:`<select style="width:auto" onchange="mudarPerfil('${x.u}',this.value)">${['Administrador','Operador'].map(p=>`<option ${p===x.perfil?'selected':''}>${p}</option>`).join('')}</select>`}</td>
+   <td>${fd(x.criado)}</td><td>${x.ultimo?new Date(x.ultimo).toLocaleString('pt-BR'):'—'}</td>
+   <td><div class="row">${x.u!==me?`<button class="sm sec" onclick="redefinirSenha('${x.u}')">Redefinir senha</button><button class="sm danger" onclick="removerUsuario('${x.u}')">Remover</button>`:''}</div></td></tr>`).join('')}</tbody></table>
+  <h4>Novo usuário</h4><form class="grid g4" onsubmit="addUsuario(event)"><div><label>Nome</label><input name="nome" required></div><div><label>Usuário</label><input name="u" required autocomplete="off"></div>
+   <div><label>Perfil</label><select name="perfil"><option>Operador</option><option>Administrador</option></select></div><div></div>
+   <div>${campoSenha('p','Senha inicial (mín. 8)','new-password')}</div><div>${campoSenha('p2','Confirme','new-password')}</div><div style="align-self:end"><button>+ Criar usuário</button></div></form>
+  <p class="muted"><b>Operador</b>: usa todas as abas, mas não acessa Configurações, usuários nem a restauração de backup. <b>Administrador</b>: acesso total.</p>
+  <div class="row" style="margin-top:8px"><label style="margin:0">Encerrar sessão após</label><select style="width:auto" onchange="const c=AUTH.cfg();c.timeoutMin=+this.value;AUTH.salvarCfg(c)">${[10,15,30,60,120,240].map(m=>`<option value="${m}" ${m===(+c.timeoutMin||30)?'selected':''}>${m} min sem uso</option>`).join('')}</select>
+  <button class="sm sec" onclick="novoCodigo()">Gerar novo código de recuperação</button></div></div>`}
+async function trocarSenha(ev){ev.preventDefault();const F=ev.target;if(F.p.value!==F.p2.value)return alert('As senhas não conferem.');
+  const c=AUTH.cfg(),u=c.users.find(x=>x.u===AUTH.user.u);try{await desembrulhar(u.w,F.a.value)}catch(e){return alert('Senha atual incorreta.')}
+  u.w=await embrulhar(AUTH.dek,F.p.value);AUTH.salvarCfg(c);F.reset();alert('Senha alterada.')}
+async function addUsuario(ev){ev.preventDefault();const F=ev.target;if(F.p.value!==F.p2.value)return alert('As senhas não conferem.');
+  const u=normU(F.u.value);if(!/^[a-z0-9._-]{3,}$/.test(u))return alert('Usuário: pelo menos 3 caracteres (letras, números, ponto, hífen).');
+  const c=AUTH.cfg();if(c.users.some(x=>x.u===u))return alert('Este usuário já existe.');
+  c.users.push({u,nome:F.nome.value.trim(),perfil:F.perfil.value,w:await embrulhar(AUTH.dek,F.p.value),criado:hoje()});AUTH.salvarCfg(c);render();alert(`Usuário “${u}” criado. Peça que ele troque a senha no primeiro acesso (Configurações → Minha senha).`)}
+async function redefinirSenha(u){const p=prompt(`Nova senha para “${u}” (mínimo 8 caracteres):`);if(p===null)return;if(p.length<8)return alert('A senha precisa ter pelo menos 8 caracteres.');
+  const c=AUTH.cfg(),x=c.users.find(y=>y.u===u);x.w=await embrulhar(AUTH.dek,p);AUTH.salvarCfg(c);alert('Senha redefinida.')}
+function mudarPerfil(u,p){const c=AUTH.cfg();c.users.find(x=>x.u===u).perfil=p;AUTH.salvarCfg(c);render()}
+function removerUsuario(u){if(!confirm(`Remover o acesso de “${u}”?`))return;const c=AUTH.cfg();c.users=c.users.filter(x=>x.u!==u);AUTH.salvarCfg(c);render()}
+async function novoCodigo(){if(!confirm('Gerar um novo código de recuperação? O código anterior deixará de funcionar.'))return;const cod=codigoRecuperacao(),c=AUTH.cfg();c.rec=await embrulhar(AUTH.dek,cod.replace(/-/g,''));AUTH.salvarCfg(c);
+  abrirModal(`<h2>Novo código de recuperação</h2><p>Anote e guarde em local seguro. O código anterior não funciona mais.</p><div class="codigo">${cod}</div>`,true)}
+
+// backup criptografado: leva os usuários junto, abre com usuário e senha (ou código) do backup
+async function exportar(){const arqs=await ARQ.todos().catch(()=>({}));const _arquivos={};
+  for(const [k,v] of Object.entries(arqs))_arquivos[k]={nome:v.nome,tipo:v.tipo,data:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(v.blob)})};
+  const c=AUTH.cfg();const pacote={ocularrent_backup:2,criado:new Date().toISOString(),auth:{users:c.users.map(({u,nome,perfil,w,criado})=>({u,nome,perfil,w,criado})),rec:c.rec},dados:await encStr(JSON.stringify({...DB,_arquivos}))};
+  baixarArq('ocularrent_backup_'+hoje()+'.json',JSON.stringify(pacote),'application/json')}
+async function lerBackup(txt,modoSetup){const d=JSON.parse(txt);
+  if(d.ocularrent_backup===2){let dek=AUTH.dek,obj=null;
+    if(dek){try{obj=JSON.parse(await decStr(d.dados,dek))}catch(e){}}
+    if(!obj){const u=prompt('Este backup é protegido. Usuário do backup:');if(!u)return null;const p=prompt('Senha desse usuário no backup (ou o código de recuperação):');if(!p)return null;
+      const x=d.auth.users.find(y=>y.u===normU(u));let k=null;try{k=await desembrulhar(x.w,p)}catch(e){try{k=await desembrulhar(d.auth.rec,p.toUpperCase().replace(/[^A-Z0-9]/g,''))}catch(e2){}}
+      if(!k){alert('Usuário, senha ou código inválidos para este backup.');return null}obj=JSON.parse(await decStr(d.dados,k));dek=k}
+    return {obj,dek,auth:d.auth}}
+  if(d.equipamentos&&d.modelos)return {obj:d,dek:null,auth:null};throw 0}
+async function aplicarBackup(obj){const arqs=obj._arquivos||{};delete obj._arquivos;obj.contratos.forEach(c=>{if(c.status==='Assinado')c.status='Efetivado'});migrar(obj);DB=obj;save();
+  await ARQ.limpar();for(const [k,v] of Object.entries(arqs)){const blob=await (await fetch(v.data)).blob();await ARQ.put(k,{nome:v.nome,tipo:v.tipo,blob})}render()}
+function importar(inp){const f=inp.files[0];inp.value='';if(!f)return;if(!AUTH.admin())return alert('Somente administradores podem restaurar backup.');
+  f.text().then(async t=>{let r;try{r=await lerBackup(t)}catch(e){return alert('Arquivo inválido.')}if(!r)return;
+    if(!confirm('Substituir todos os dados atuais pelo backup? Os usuários e senhas atuais são mantidos.'))return;await aplicarBackup(r.obj);alert('Backup restaurado.')})}
+function importarNoSetup(inp){const f=inp.files[0];inp.value='';if(!f)return;
+  f.text().then(async t=>{let r;try{r=await lerBackup(t,true)}catch(e){return alert('Arquivo inválido.')}if(!r)return;
+    if(!r.auth)return alert('Este backup é de uma versão sem senha. Crie primeiro o administrador e depois restaure o backup em ⬆ Restaurar.');
+    AUTH.dek=r.dek;AUTH.salvarCfg({v:1,users:r.auth.users,rec:r.auth.rec,timeoutMin:30});DB={};await aplicarBackup(r.obj);await filaSave;AUTH.dek=null;DB=null;telaLogin('Backup restaurado. Entre com um usuário do backup.')})}
+
+function iniciar(){
+  if(!(window.crypto&&crypto.subtle))return telaAuth('<h2>Navegador não suportado</h2><p>Abra o módulo no Google Chrome ou Microsoft Edge atualizados.</p>');
+  AUTH.cfg()?telaLogin():telaSetup()}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharModal()});
+/* ===================================================================================
+   VERSÃO NUVEM (FIREBASE): login central, dados no Firestore com sincronização em tempo
+   real e arquivos guardados em pedaços no próprio Firestore (plano Spark, sem Storage). As funções abaixo substituem as equivalentes da versão local.
+   =================================================================================== */
+const FBV='10.12.2';
+const COLS=['modelos','equipamentos','clientes','propostas','contratos','lancamentos','extrato','docs','faturas'];
+const NUVEM={A:null,U:null,F:null,app:null,auth:null,db:null,snap:{},criado:{},unsub:[],pend:0,erro:'',pronto:false,usuarios:[],atualizacao:false};
+async function carregarFirebase(){const b=`https://www.gstatic.com/firebasejs/${FBV}/`;
+  [NUVEM.A,NUVEM.U,NUVEM.F]=await Promise.all(['firebase-app','firebase-auth','firebase-firestore'].map(n=>import(b+n+'.js')))}
+const fdoc=(...p)=>NUVEM.F.doc(NUVEM.db,...p);
+function iniciar(){
+  if(!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey)return telaAuth(`<h2>Configuração pendente</h2><p>Preencha o arquivo <b>firebase-config.js</b> com o bloco <code>firebaseConfig</code> do seu projeto Firebase (Configurações do projeto → Seus apps → Web).</p>`);
+  telaAuth('<h2>Conectando…</h2>');
+  (window.NUVEM_TESTE?Promise.resolve(window.NUVEM_TESTE(NUVEM)):carregarFirebase()).then(()=>{
+    const {A,U,F}=NUVEM;NUVEM.app=A.initializeApp(FIREBASE_CONFIG);NUVEM.auth=U.getAuth(NUVEM.app);NUVEM.db=F.getFirestore(NUVEM.app);
+    U.onAuthStateChanged(NUVEM.auth,u=>{if(u)aoEntrar(u).catch(e=>{console.error(e);U.signOut(NUVEM.auth);telaLogin('Erro ao abrir os dados: '+(e.code||e.message))});else if(!NUVEM.criandoConta)aoSair()})
+  }).catch(e=>telaAuth(`<h2>Sem conexão</h2><p>Não foi possível carregar o Firebase. Verifique a internet e recarregue a página.</p><p class="muted">${esc(e.message)}</p>`))}
+const msgAuth=e=>({'auth/invalid-credential':'E-mail ou senha inválidos.','auth/wrong-password':'E-mail ou senha inválidos.','auth/user-not-found':'E-mail ou senha inválidos.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos ou redefina a senha.','auth/email-already-in-use':'Este e-mail já tem conta.','auth/weak-password':'Senha fraca: use pelo menos 8 caracteres.','auth/invalid-email':'E-mail inválido.','auth/network-request-failed':'Sem conexão com a internet.','auth/requires-recent-login':'Por segurança, saia e entre novamente antes de trocar a senha.','permission-denied':'Acesso negado pelas regras de segurança.'})[e.code]||('Erro: '+(e.code||e.message));
+function telaLogin(msg){
+  telaAuth(`<h2>Acesso ao módulo</h2>${msg?`<div class="authmsg">${esc(msg)}</div>`:''}
+  <form onsubmit="entrar(event)"><label>E-mail</label><input name="u" type="email" required autocomplete="username" value="${esc(localStorage.getItem('ocularrent_ultuser')||'')}">
+  ${campoSenha('p','Senha')}<button style="width:100%;margin-top:14px" id="btnEntrar">Entrar</button></form>
+  <div class="authlinks"><a href="#" onclick="esqueciSenha();return false">Esqueci a senha</a> · <a href="#" onclick="telaInstalar();return false">Primeira instalação</a></div>`);
+  const u=document.querySelector('#authBody [name=u]');if(u&&u.value)document.querySelector('#authBody [name=p]').focus()}
+async function entrar(ev){ev.preventDefault();const F=ev.target,b=document.getElementById('btnEntrar');b.disabled=true;b.textContent='Entrando…';
+  try{await NUVEM.U.signInWithEmailAndPassword(NUVEM.auth,F.u.value.trim(),F.p.value);localStorage.setItem('ocularrent_ultuser',F.u.value.trim())}catch(e){telaLogin(msgAuth(e))}}
+async function esqueciSenha(){const em=(document.querySelector('#authBody [name=u]')?.value||'').trim()||prompt('Seu e-mail de acesso:');if(!em)return;
+  try{await NUVEM.U.sendPasswordResetEmail(NUVEM.auth,em);telaLogin('Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha.')}catch(e){telaLogin(msgAuth(e))}}
+function telaInstalar(){telaAuth(`<h2>Primeira instalação</h2><p class="muted">Use só na primeira vez: cria a conta do administrador do sistema. Depois disso, novos usuários são criados pelo administrador em Configurações.</p>
+  <form onsubmit="instalar(event)"><label>Seu nome</label><input name="nome" required autocomplete="name"><label>E-mail</label><input name="u" type="email" required autocomplete="username">
+  ${campoSenha('p','Senha (mínimo 8 caracteres)','new-password')}${campoSenha('p2','Confirme a senha','new-password')}<button style="width:100%;margin-top:14px" id="btnInst">Criar administrador</button></form>
+  <div class="authlinks"><a href="#" onclick="telaLogin();return false">Voltar</a></div>`)}
+async function instalar(ev){ev.preventDefault();const F=ev.target;if(F.p.value!==F.p2.value)return alert('As senhas não conferem.');
+  const {U,F:FS}=NUVEM;document.getElementById('btnInst').disabled=true;NUVEM.criandoConta=true;let cred;
+  try{cred=await U.createUserWithEmailAndPassword(NUVEM.auth,F.u.value.trim(),F.p.value)}catch(e){NUVEM.criandoConta=false;return telaInstalar(),alert(msgAuth(e))}
+  const uid=cred.user.uid;
+  try{const b=FS.writeBatch(NUVEM.db);b.set(fdoc('sistema','instalacao'),{adminUid:uid,data:new Date().toISOString()});
+    b.set(fdoc('usuarios',uid),{nome:F.nome.value.trim(),email:F.u.value.trim().toLowerCase(),perfil:'Administrador',ativo:true,criado:hoje()});await b.commit()}
+  catch(e){await cred.user.delete().catch(()=>{});NUVEM.criandoConta=false;await U.signOut(NUVEM.auth).catch(()=>{});return telaLogin('O sistema já foi instalado. Peça ao administrador para criar o seu acesso.')}
+  NUVEM.criandoConta=false;localStorage.setItem('ocularrent_ultuser',F.u.value.trim());aoEntrar(cred.user)}
+async function aoEntrar(u){
+  if(NUVEM.criandoConta)return;
+  const {F}=NUVEM;telaAuth('<h2>Carregando dados…</h2>');
+  const pf=await F.getDoc(fdoc('usuarios',u.uid));
+  if(!pf.exists()||pf.data().ativo!==true){await NUVEM.U.signOut(NUVEM.auth);return telaLogin('Seu acesso não está liberado. Peça ao administrador.')}
+  const p=pf.data();AUTH.user={u:p.email||u.email,uid:u.uid,nome:p.nome,perfil:p.perfil};AUTH.dek='nuvem';AUTH.ult=Date.now();
+  await assinarDados();
+  if(!NUVEM.vazio)abrirApp();
+  else if(AUTH.admin())telaBancoVazio();
+  else{await NUVEM.U.signOut(NUVEM.auth);telaLogin('O banco de dados ainda está vazio. Aguarde o administrador importar os dados.')}}
+function telaBancoVazio(){telaAuth(`<h2>Banco de dados vazio</h2><p>Escolha como começar:</p>
+  <button style="width:100%" onclick="document.getElementById('impNuvem').click()">⬆ Importar backup do módulo local (recomendado)</button>
+  <p class="muted" style="font-size:12px">No módulo local, entre e clique em ⬇ Backup. Depois selecione o arquivo aqui e informe o usuário e a senha usados nele.</p>
+  <button class="sec" style="width:100%;margin-top:8px" onclick="if(confirm('Começar com o cadastro básico (empresa, preços e unidades), sem clientes nem histórico?')){DB=seed();NUVEM.vazio=false;NUVEM.pronto=true;save();abrirApp()}">Começar do zero</button>
+  <input type="file" id="impNuvem" accept=".json" style="display:none" onchange="importar(this,true)">
+  <div class="authlinks"><a href="#" onclick="sair();return false">Sair</a></div>`)}
+function abrirApp(){document.body.classList.remove('locked');document.getElementById('authBody').innerHTML='';
+  document.getElementById('userBox').innerHTML=`👤 ${esc(AUTH.user.nome)} <span style="opacity:.7">(${AUTH.user.perfil})</span> <span id="syncBox"></span>`;
+  document.querySelectorAll('.soAdmin').forEach(x=>x.style.display=AUTH.admin()?'':'none');aba='inicio';statusSync();render()}
+function aoSair(){NUVEM.unsub.forEach(f=>f());NUVEM.unsub=[];NUVEM.pronto=false;NUVEM.snap={};AUTH.user=null;AUTH.dek=null;DB=null;fecharModal();
+  document.getElementById('view').innerHTML='';document.getElementById('nav').innerHTML='';telaLogin(NUVEM.msgSaida);NUVEM.msgSaida=''}
+function sair(motivo){if(NUVEM.pend)return setTimeout(()=>sair(motivo),300);NUVEM.msgSaida=motivo||'';NUVEM.U.signOut(NUVEM.auth)}
+setInterval(()=>{if(AUTH.user&&DB&&Date.now()-AUTH.ult>(+DB.config.timeoutMin||30)*60000)sair('Sessão encerrada por inatividade.')},20000);
+
+// ---------- leitura em tempo real ----------
+const metaGeral=d=>{const o={};Object.keys(d).forEach(k=>{if(!COLS.includes(k)&&k!=='config')o[k]=d[k]});return o};
+const ordenar=(c,arr)=>{const cr=NUVEM.criado;arr.sort((a,b)=>(cr[a.id]||0)-(cr[b.id]||0));if(c==='contratos'||c==='propostas')arr.reverse();return arr};
+function assinarDados(){const {F}=NUVEM;NUVEM.pronto=false;NUVEM.snap={_g:null,_c:null};COLS.forEach(c=>NUVEM.snap[c]=new Map());
+  const tmp={config:null,geral:null};COLS.forEach(c=>tmp[c]=[]);let falta=COLS.length+2;
+  return new Promise((res,rej)=>{const pronto=()=>{if(--falta)return;
+      NUVEM.vazio=!tmp.config&&COLS.every(c=>!tmp[c].length);
+      if(!NUVEM.vazio){const d={...(tmp.geral||{}),config:tmp.config||seed().config};COLS.forEach(c=>d[c]=ordenar(c,tmp[c]));migrar(d);DB=d;NUVEM.pronto=true;save()}
+      else{DB=null}
+      NUVEM.pronto=!NUVEM.vazio;res()};
+    COLS.forEach(c=>{let first=true;NUVEM.unsub.push(F.onSnapshot(F.collection(NUVEM.db,c),qs=>{
+      let mud=false;qs.docChanges().forEach(ch=>{if(ch.doc.metadata.hasPendingWrites)return;const id=ch.doc.id,s=NUVEM.snap[c];
+        if(ch.type==='removed'){if(s.has(id)){s.delete(id);mud=true;if(!first&&DB)DB[c]=DB[c].filter(x=>x.id!==id)}return}
+        const v=ch.doc.data();NUVEM.criado[id]=v.c||0;if(s.get(id)===v.d)return;s.set(id,v.d);mud=true;const it=JSON.parse(v.d);
+        if(first||!DB){tmp[c].push(it);return}
+        const i=DB[c].findIndex(x=>x.id===id);if(i>=0)DB[c][i]=it;else if(c==='contratos'||c==='propostas')DB[c].unshift(it);else DB[c].push(it)});
+      if(first){first=false;pronto()}else if(mud)atualizacaoRemota()},e=>{NUVEM.erro=e.code||e.message;statusSync();if(first){first=false;rej(e)}}))});
+    [['geral','_g'],['config','_c']].forEach(([k,sk])=>{let first=true;NUVEM.unsub.push(F.onSnapshot(fdoc('meta',k),ds=>{
+      if(ds.metadata.hasPendingWrites)return;const j=ds.exists()?ds.data().d:null;
+      if(first){first=false;NUVEM.snap[sk]=j;tmp[k]=j?JSON.parse(j):null;return pronto()}
+      if(j&&j!==NUVEM.snap[sk]&&DB){NUVEM.snap[sk]=j;const o=JSON.parse(j);if(k==='config')DB.config=o;else{Object.keys(metaGeral(DB)).forEach(x=>delete DB[x]);Object.assign(DB,o)}atualizacaoRemota()}},e=>{if(first){first=false;rej(e)}}))});
+    NUVEM.unsub.push(F.onSnapshot(fdoc('usuarios',AUTH.user.uid),ds=>{const p=ds.exists()?ds.data():null;
+      if(!p||p.ativo!==true)return sair('Seu acesso foi desativado pelo administrador.');
+      if(p.perfil!==AUTH.user.perfil||p.nome!==AUTH.user.nome){AUTH.user.perfil=p.perfil;AUTH.user.nome=p.nome;if(NUVEM.pronto)abrirApp()}},()=>{}));
+    if(AUTH.admin())NUVEM.unsub.push(F.onSnapshot(F.collection(NUVEM.db,'usuarios'),qs=>{NUVEM.usuarios=qs.docs.map(d=>({uid:d.id,...d.data()}));if(aba==='config'&&!editando())render()},()=>{}));
+  })}
+const editando=()=>{const a=document.activeElement;return (a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='button')||document.getElementById('modal').classList.contains('on')};
+function atualizacaoRemota(){if(!NUVEM.pronto)return;if(editando()){NUVEM.atualizacao=true;statusSync()}else{NUVEM.atualizacao=false;render();statusSync()}}
+setInterval(()=>{if(NUVEM.atualizacao&&!editando()){NUVEM.atualizacao=false;render();statusSync()}},2000);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(NUVEM.atualizacao&&!editando()){NUVEM.atualizacao=false;render();statusSync()}},300));
+
+// ---------- gravação: só o que mudou ----------
+function save(){if(!NUVEM.pronto||!DB||!AUTH.user)return;const ops=[];
+  COLS.forEach(c=>{const s=NUVEM.snap[c],ids=new Set();(DB[c]=DB[c]||[]).forEach(x=>{if(!x.id)x.id=uid();ids.add(x.id);const j=JSON.stringify(x);if(s.get(x.id)!==j){s.set(x.id,j);if(!NUVEM.criado[x.id])NUVEM.criado[x.id]=Date.now()+ops.length;ops.push(['set',c,x.id,j])}});
+    [...s.keys()].forEach(id=>{if(!ids.has(id)){s.delete(id);ops.push(['del',c,id])}})});
+  const g=JSON.stringify(metaGeral(DB));if(g!==NUVEM.snap._g){NUVEM.snap._g=g;ops.push(['set','meta','geral',g])}
+  const cf=JSON.stringify(DB.config);if(cf!==NUVEM.snap._c&&AUTH.admin()){NUVEM.snap._c=cf;ops.push(['set','meta','config',cf])}
+  if(ops.length)gravar(ops)}
+async function gravar(ops){const {F}=NUVEM;NUVEM.pend++;statusSync();
+  try{for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(NUVEM.db);ops.slice(i,i+400).forEach(([t,c,id,j])=>{const r=fdoc(c,id);
+      if(t==='del')b.delete(r);else b.set(r,{d:j,c:NUVEM.criado[id]||Date.now(),t:F.serverTimestamp(),por:AUTH.user.uid})});await b.commit()}NUVEM.erro=''}
+  catch(e){NUVEM.erro=e.code||e.message;console.error(e);alert('Não foi possível salvar na nuvem ('+msgAuth(e)+'). Verifique a conexão; recarregue a página antes de continuar.')}
+  finally{NUVEM.pend--;statusSync()}}
+function statusSync(){const b=document.getElementById('syncBox');if(!b)return;
+  b.innerHTML=NUVEM.erro?`<span title="${esc(NUVEM.erro)}" style="color:#ffb4ab">⚠ erro de sincronização</span>`:NUVEM.pend?'⏳ salvando…':NUVEM.atualizacao?`<a href="#" style="color:#9fe7f0" onclick="NUVEM.atualizacao=false;render();statusSync();return false">🔄 dados atualizados por outro usuário — atualizar</a>`:'<span style="opacity:.75">☁ sincronizado</span>'}
+window.addEventListener('beforeunload',e=>{if(NUVEM.pend){e.preventDefault();e.returnValue=''}});
+
+// ---------- arquivos no Firestore (em pedaços de até 900 KB) ----------
+// arquivos/{id} = cabeçalho {caminho,nome,tipo,tam,n}; arquivos/{id}/p/{i} = pedaço {b: bytes}.
+// id "a_<contrato>" = contrato assinado (qualquer usuário); "p_<hash do caminho>" = arquivos das pastas (só administrador).
+const PED=900*1024,MAXARQ=15*1048576;
+async function idPasta(p){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p)));return 'p_'+[...h].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40)}
+const tipoNome=n=>/\.pdf$/i.test(n)?'application/pdf':/\.docx$/i.test(n)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':/\.doc$/i.test(n)?'application/msword':/\.(jpe?g)$/i.test(n)?'image/jpeg':/\.png$/i.test(n)?'image/png':'application/octet-stream';
+async function arqGravar(id,caminho,blob,nome,tipo){const {F}=NUVEM;
+  if(blob.size>MAXARQ)throw new Error(`arquivo com ${(blob.size/1048576).toFixed(1)} MB; o limite é ${MAXARQ/1048576} MB`);
+  const buf=new Uint8Array(await blob.arrayBuffer()),n=Math.max(1,Math.ceil(buf.length/PED));
+  const ant=await F.getDoc(fdoc('arquivos',id)).catch(()=>null),nAnt=ant&&ant.exists()?(ant.data().n||0):0;
+  for(let i=0;i<n;i++)await F.setDoc(fdoc('arquivos',id,'p',String(i)),{b:F.Bytes.fromUint8Array(buf.subarray(i*PED,(i+1)*PED))});
+  for(let i=n;i<nAnt;i++)await F.deleteDoc(fdoc('arquivos',id,'p',String(i))).catch(()=>{});
+  await F.setDoc(fdoc('arquivos',id),{caminho,nome:nome||caminho.split('/').pop(),tipo:tipo||tipoNome(nome||caminho),tam:buf.length,n,t:F.serverTimestamp(),por:AUTH.user.uid})}
+async function arqLer(id){const {F}=NUVEM,h=await F.getDoc(fdoc('arquivos',id));if(!h.exists())return null;const m=h.data();
+  const ps=await Promise.all([...Array(m.n)].map((_,i)=>F.getDoc(fdoc('arquivos',id,'p',String(i)))));
+  if(ps.some(p=>!p.exists()))throw new Error('arquivo incompleto na nuvem; envie novamente');
+  return {nome:m.nome,blob:new Blob(ps.map(p=>p.data().b.toUint8Array()),{type:m.tipo||tipoNome(m.nome)})}}
+async function arqApagar(id){const {F}=NUVEM,h=await F.getDoc(fdoc('arquivos',id)).catch(()=>null);if(!h||!h.exists())return;
+  await F.deleteDoc(fdoc('arquivos',id));for(let i=0;i<(h.data().n||0);i++)await F.deleteDoc(fdoc('arquivos',id,'p',String(i))).catch(()=>{})}
+// Abre (PDF/imagem) ou baixa (Word e outros) o arquivo numa janela aberta antes, para não ser bloqueada como pop-up.
+function mostrarArq(w,a,baixar){const url=URL.createObjectURL(a.blob);setTimeout(()=>URL.revokeObjectURL(url),120000);
+  if(!baixar&&/^(application\/pdf|image\/)/.test(a.blob.type)){w.location=url;return}
+  if(w)w.close();const l=document.createElement('a');l.href=url;l.download=a.nome||'arquivo';document.body.appendChild(l);l.click();l.remove()}
+function janelaCarregando(){const w=window.open('','_blank');if(w)try{w.document.write('<p style="font:16px sans-serif;padding:20px">Carregando arquivo…</p>')}catch(e){}return w}
+ARQ.put=async function(k,v){await arqGravar('a_'+k,'assinados/'+k,v.blob,v.nome,v.tipo)};
+ARQ.get=async function(k){return arqLer('a_'+k)};
+ARQ.del=function(k){return arqApagar('a_'+k).catch(()=>{})};
+ARQ.limpar=async function(){};
+async function verAssinado(id,baixar){const ehPdf=/\.pdf$/i.test((DB.contratos.find(x=>x.id===id)?.arquivo?.nome)||'');const w=!baixar&&ehPdf?janelaCarregando():null;
+  try{const a=await ARQ.get(id);if(!a)throw 0;mostrarArq(w,a,baixar)}catch(e){if(w)w.close();alert('O arquivo assinado não está na nuvem. Anexe novamente ou importe um backup que o contenha.')}}
+const encArq=a=>encodeURIComponent(a).replace(/'/g,'%27');
+linkArq=(tipo,arq,rot)=>`<a href="#" onclick="abrirPasta('${tipo}','${encArq(arq)}');return false" title="${esc(arq)}">${rot||(arq.toLowerCase().endsWith('.pdf')?'📄 PDF':'📝 Word')}</a>`;
+async function abrirPasta(tipo,enc){const rel=decodeURIComponent(enc),p=(tipo==='fat'?'pastas/faturas/':'pastas/contratos/')+rel;const w=/\.pdf$/i.test(rel)?janelaCarregando():null;
+  try{const a=await arqLer(await idPasta(p));if(!a)throw {naoEnviado:1};mostrarArq(w,a)}
+  catch(e){if(w)w.close();alert(e&&e.naoEnviado?'Este arquivo ainda não foi enviado para a nuvem.\nAdministrador: Configurações → Arquivos das pastas → Enviar pasta.':'Não foi possível abrir o arquivo: '+(e.message||e))}}
+async function enviarPasta(tipo,inp){const files=[...inp.files];inp.value='';if(!files.length)return;
+  const ref=new Set(tipo==='fat'?DB.faturas.map(f=>f.arq).filter(Boolean):DB.docs.flatMap(d=>d.arq));
+  const fila=[];files.forEach(f=>{const rel=(f.webkitRelativePath||f.name).replace(/\\/g,'/');let p=null;
+    for(const r of ref){if(rel===r||rel.endsWith('/'+r)){p=r;break}}if(p)fila.push([f,p])});
+  const ign=files.length-fila.length;
+  if(!fila.length)return alert(`Nenhum arquivo da pasta corresponde aos ${tipo==='fat'?'arquivos das faturas':'documentos de contratos'} cadastrados. Selecione a pasta “${tipo==='fat'?'FATURAS - OCULAR':'CONTRATOS - OCULAR RENT'}”.`);
+  const tot=fila.reduce((s,[f])=>s+f.size,0);if(!confirm(`Enviar ${fila.length} arquivo(s) (${(tot/1048576).toFixed(1)} MB) para a nuvem?${ign?`\n${ign} arquivo(s) sem cadastro serão ignorados.`:''}`))return;
+  const box=document.getElementById('progPasta');let ok=0,er=0,pul=0;const base=tipo==='fat'?'pastas/faturas/':'pastas/contratos/';
+  const worker=async()=>{while(fila.length){const [f,p]=fila.shift();try{const id=await idPasta(base+p),h=await NUVEM.F.getDoc(fdoc('arquivos',id)).catch(()=>null);if(h&&h.exists()&&h.data().tam===f.size){ok++;pul++}else{await arqGravar(id,base+p,f,p.split('/').pop(),f.type||tipoNome(p));ok++}}catch(e){er++;console.error(p,e)}if(box)box.textContent=`Enviando… ${ok+er} de ${ok+er+fila.length}${er?` · ${er} erro(s)`:''}`}};
+  await Promise.all([worker(),worker(),worker()]);
+  DB.pastasNuvem=DB.pastasNuvem||{};DB.pastasNuvem[tipo]={n:ok,data:hoje()};save();render();alert(`${ok} arquivo(s) na nuvem${pul?` (${pul} já estavam lá)`:''}${er?`, ${er} com erro (tente enviar a pasta de novo)`:''}.`)}
+
+// ---------- usuários ----------
+function vUsuarios(){const me=AUTH.user.uid;
+  const minha=`<div class="card"><h3 style="margin-top:0">🔑 Minha senha</h3><form class="grid g4" onsubmit="trocarSenha(event)">
+   <div>${campoSenha('a','Senha atual')}</div><div>${campoSenha('p','Nova senha (mín. 8)','new-password')}</div><div>${campoSenha('p2','Confirme','new-password')}</div><div style="align-self:end"><button>Alterar senha</button></div></form></div>`;
+  if(!AUTH.admin())return minha;const P=DB.pastasNuvem||{};
+  return minha+`<div class="card"><h3 style="margin-top:0">👥 Usuários do módulo</h3>
+  <table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Criado</th><th></th></tr></thead><tbody>
+  ${NUVEM.usuarios.slice().sort((a,b)=>(a.nome||'').localeCompare(b.nome||'')).map(x=>`<tr style="${x.ativo?'':'opacity:.55'}"><td>${esc(x.nome)}${x.uid===me?' <span class="muted">(você)</span>':''}</td><td>${esc(x.email)}</td>
+   <td>${x.uid===me?x.perfil:`<select style="width:auto" onchange="atualizarUsuario('${x.uid}',{perfil:this.value})">${['Administrador','Operador'].map(p=>`<option ${p===x.perfil?'selected':''}>${p}</option>`).join('')}</select>`}</td>
+   <td>${x.ativo?'<span class="tag t-ok">ativo</span>':'<span class="tag t-mute">desativado</span>'}</td><td>${fd(x.criado)}</td>
+   <td><div class="row">${x.uid!==me?`<button class="sm sec" onclick="resetSenha('${esc(x.email)}')">Enviar redefinição de senha</button><button class="sm ${x.ativo?'danger':'sec'}" onclick="atualizarUsuario('${x.uid}',{ativo:${!x.ativo}})">${x.ativo?'Desativar':'Reativar'}</button>`:''}</div></td></tr>`).join('')}</tbody></table>
+  <h4>Novo usuário</h4><form class="grid g4" onsubmit="addUsuario(event)"><div><label>Nome</label><input name="nome" required></div><div><label>E-mail</label><input name="u" type="email" required autocomplete="off"></div>
+   <div><label>Perfil</label><select name="perfil"><option>Operador</option><option>Administrador</option></select></div><div></div>
+   <div>${campoSenha('p','Senha inicial (mín. 8)','new-password')}</div><div>${campoSenha('p2','Confirme','new-password')}</div><div style="align-self:end"><button>+ Criar usuário</button></div></form>
+  <p class="muted"><b>Operador</b>: usa todas as abas, mas não acessa Configurações gerais, usuários, restauração de backup nem envio das pastas. <b>Administrador</b>: acesso total. Usuário desativado perde o acesso na hora.</p>
+  <div class="row" style="margin-top:8px"><label style="margin:0">Encerrar sessão após</label><select style="width:auto" onchange="DB.config.timeoutMin=+this.value;save()">${[10,15,30,60,120,240].map(m=>`<option value="${m}" ${m===(+DB.config.timeoutMin||30)?'selected':''}>${m} min sem uso</option>`).join('')}</select></div></div>
+  <div class="card"><h3 style="margin-top:0">📁 Arquivos das pastas na nuvem</h3>
+   <p class="muted">Envie uma única vez as pastas do computador para que os links de contratos e faturas abram para todos. Selecione a pasta indicada; só os arquivos cadastrados são enviados.</p>
+   <div class="row"><label class="btnlike">📁 Enviar pasta CONTRATOS<input type="file" webkitdirectory multiple style="display:none" onchange="enviarPasta('cont',this)"></label>
+   <label class="btnlike">📁 Enviar pasta FATURAS<input type="file" webkitdirectory multiple style="display:none" onchange="enviarPasta('fat',this)"></label><span id="progPasta" class="muted"></span></div>
+   <p class="muted" style="margin-bottom:0">Contratos: ${P.cont?`${P.cont.n} arquivo(s) enviados em ${fd(P.cont.data)}`:'não enviados'} · Faturas: ${P.fat?`${P.fat.n} arquivo(s) enviados em ${fd(P.fat.data)}`:'não enviadas'}</p></div>`}
+async function trocarSenha(ev){ev.preventDefault();const F=ev.target;if(F.p.value!==F.p2.value)return alert('As senhas não conferem.');
+  const {U}=NUVEM,u=NUVEM.auth.currentUser;try{await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,F.a.value));await U.updatePassword(u,F.p.value);F.reset();alert('Senha alterada.')}catch(e){alert(msgAuth(e))}}
+async function addUsuario(ev){ev.preventDefault();const F=ev.target;if(F.p.value!==F.p2.value)return alert('As senhas não conferem.');
+  const {A,U}=NUVEM,em=F.u.value.trim().toLowerCase();const sec=A.initializeApp(FIREBASE_CONFIG,'novo'+Date.now());
+  try{const cr=await U.createUserWithEmailAndPassword(U.getAuth(sec),em,F.p.value);
+    await NUVEM.F.setDoc(fdoc('usuarios',cr.user.uid),{nome:F.nome.value.trim(),email:em,perfil:F.perfil.value,ativo:true,criado:hoje()});
+    await U.signOut(U.getAuth(sec));F.reset();alert(`Usuário ${em} criado. Ele entra com este e-mail e a senha inicial, e pode trocá-la em Configurações → Minha senha.`)}
+  catch(e){alert(e.code==='auth/email-already-in-use'?'Este e-mail já tem conta no Firebase. Se for um usuário desativado, use “Reativar”.':msgAuth(e))}
+  finally{A.deleteApp(sec).catch(()=>{})}}
+async function atualizarUsuario(uid,dados){if(dados.ativo===false&&!confirm('Desativar este usuário? Ele perde o acesso imediatamente.'))return;
+  try{await NUVEM.F.updateDoc(fdoc('usuarios',uid),dados)}catch(e){alert(msgAuth(e))}}
+async function resetSenha(em){if(!confirm(`Enviar para ${em} um e-mail com link para criar nova senha?`))return;try{await NUVEM.U.sendPasswordResetEmail(NUVEM.auth,em);alert('E-mail enviado.')}catch(e){alert(msgAuth(e))}}
+
+// ---------- backup (arquivo criptografado com senha própria) ----------
+async function chaveSenha(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:ITER,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function exportar(){const pw=prompt('Crie uma senha para proteger o arquivo de backup (mínimo 8 caracteres).\nGuarde-a: sem ela o backup não abre.');if(pw===null)return;if(pw.length<8)return alert('A senha precisa ter pelo menos 8 caracteres.');
+  if(prompt('Repita a senha do backup:')!==pw)return alert('As senhas não conferem.');
+  const salt=rnd(16);const dados=await encStr(JSON.stringify(DB),await chaveSenha(pw,salt));
+  baixarArq('ocularrent_nuvem_backup_'+hoje()+'.json',JSON.stringify({ocularrent_backup:3,criado:new Date().toISOString(),salt:b64(salt),iter:ITER,dados}),'application/json');
+  alert('Backup gerado com os dados. Os arquivos anexados e das pastas continuam guardados na nuvem.')}
+async function lerBackupNuvem(t){const d=JSON.parse(t);
+  if(d.ocularrent_backup===3){const pw=prompt('Senha do arquivo de backup:');if(!pw)return null;try{return JSON.parse(await decStr(d.dados,await chaveSenha(pw,ub64(d.salt))))}catch(e){alert('Senha do backup incorreta.');return null}}
+  const r=await lerBackup(t);return r&&r.obj}
+function importar(inp,vazio){const f=inp.files[0];inp.value='';if(!f)return;if(!AUTH.admin())return alert('Somente administradores podem restaurar backup.');
+  f.text().then(async t=>{let obj;try{obj=await lerBackupNuvem(t)}catch(e){return alert('Arquivo inválido.')}if(!obj)return;
+    if(!vazio&&!confirm('Substituir TODOS os dados da nuvem pelo backup? Todos os usuários passarão a ver os dados do backup.'))return;
+    const arqs=obj._arquivos||{};delete obj._arquivos;obj.contratos.forEach(c=>{if(c.status==='Assinado')c.status='Efetivado'});migrar(obj);
+    telaAuth(`<h2>Enviando dados para a nuvem…</h2><p class="muted" id="progImp">Gravando registros…</p>`);
+    DB=obj;NUVEM.pronto=true;NUVEM.vazio=false;save();
+    let n=0;for(const [k,v] of Object.entries(arqs)){try{const blob=await (await fetch(v.data)).blob();await ARQ.put(k,{nome:v.nome,tipo:v.tipo,blob});n++}catch(e){console.error(e)}document.getElementById('progImp')&&(document.getElementById('progImp').textContent=`Contratos assinados enviados: ${n} de ${Object.keys(arqs).length}`)}
+    while(NUVEM.pend)await new Promise(r=>setTimeout(r,300));
+    abrirApp();alert(`Dados importados para a nuvem.${n?` ${n} contrato(s) assinado(s) enviado(s).`:''}\n\nPróximo passo: Configurações → Arquivos das pastas → enviar as pastas CONTRATOS e FATURAS.`)})}
+
+iniciar();
+</script>
+</body>
+</html>
